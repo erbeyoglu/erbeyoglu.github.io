@@ -480,7 +480,7 @@
       // Warm-ups open a week before their lecture (release-gate.js).
       const available=w=>!releases || releases.isBypass() || (isClassPreview ? releases.isOpen(w) : releases.isWarmupOpen(w));
       const libraryIntro=isClassPreview
-        ? '<div class="learning-eyebrow">Instructor preview</div><h2>Choose a week</h2><p class="learning-context">Review the three classroom checkpoints for a week.</p>'
+        ? '<div class="learning-eyebrow">Instructor preview</div><h2>Choose a week</h2><p class="learning-context">Review the classroom checkpoints for a week.</p>'
         : '<div class="learning-eyebrow">Self-study</div><h2>Choose a week</h2><p class="learning-context">'+purpose+'</p>';
       $('poll-controls').innerHTML=libraryIntro+
         [['Nonlinear programming',practiceBank.weeks.slice(0,5)],['Dynamic programming',practiceBank.weeks.slice(5,8)],['Probability & Markov chains',practiceBank.weeks.slice(8)]].map(([family,weeks])=>[family,weeks.filter(available)]).filter(([,weeks])=>weeks.length).map(([family,weeks])=>
@@ -492,7 +492,7 @@
     const practiceTrack=(label,description,items,extraClass='')=>items.length?`<section class="practice-track ${extraClass}"><div class="practice-track-heading"><strong>${label}</strong><span>${description}</span></div><nav class="practice-steps" aria-label="${label}">${items.map(q=>{const i=all.findIndex(item=>item.id===q.id);return `<a data-practice-question="${q.id}" href="${practiceURL(q)}" ${q.id===selected?'aria-current="page"':''}><span class="practice-step-number">${i+1}</span><span class="practice-step-title">${escape(q.title)}${q.stretch?'<small>Stretch</small>':''}</span><span class="practice-step-status" aria-label="${practiceRecord(q).revealed?'Explanation reviewed':''}">${practiceRecord(q).revealed?'✓':''}</span></a>`}).join('')}</nav></section>`:'';
     $('poll-controls').innerHTML=`<div class="learning-eyebrow">Week ${Number(week.slice(4))}</div><h2>${escape(practiceTopics[week])}</h2>
       ${isClassPreview?'':`<p class="learning-context">${purpose}</p>`}
-      ${practiceTrack(isClassPreview?'Classroom checkpoints':'Start here',isClassPreview?'Three instructor questions':'Three short reasoning questions',starting)}
+      ${practiceTrack(isClassPreview?'Classroom checkpoints':'Start here',isClassPreview?'Instructor questions':'Three short reasoning questions',starting)}
       ${practiceTrack('More questions (optional)','Three more reasoning questions',challenges,'challenge-track')}`;
     const navigation=document.createElement('nav');navigation.id='practice-navigation';navigation.setAttribute('aria-label','Previous and next question');
     $('poll-app').appendChild(navigation);

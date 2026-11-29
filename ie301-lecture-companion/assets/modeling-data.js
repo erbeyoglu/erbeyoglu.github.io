@@ -131,6 +131,24 @@ window.MODELING = (() => {
     'How does its remaining-lifetime distribution compare with that of a new device?',
     ['It must be shorter because the device is older','It is the same under this assumption','It must be longer because the device has proved reliable'],1,
     ['That can be appropriate for wear-out models, but contradicts the stated exponential assumption.','Memorylessness removes age from the remaining-lifetime distribution. A different lifetime model can require age in the state.','Survival does not improve the exponential remaining-lifetime distribution.'],true);
+  // "Is it a Markov chain?" — three votes right after the definition on slide 10
+  // (owner, 2026-11-29). These examples are not on the slides. The ladder is:
+  // the next state needs nothing / needs only the current state / needs a better state.
+  add('11','roulette','nextword',11,'Does the wheel remember?',
+    'A roulette wheel has 37 pockets: 18 red, 18 black and 1 green. The state is the colour of the spin. The last five spins were all red.',
+    'What is the probability that the next spin is red?',
+    ['Less than 18/37, because black is due','Exactly 18/37, as always','More than 18/37, because red is on a streak'],1,
+    ['The wheel has no memory. Five reds do not change the 37 pockets.','Every spin is the same experiment. The next state does not depend on the earlier states, and not even on the current state. This is still a Markov chain, the simplest kind.','A streak does not change the wheel. The next spin does not depend on the states before it.']);
+  add('11','board','nextword',11,'Where are you after the next turn?',
+    'A board game has 40 squares in a loop. Each turn you roll two dice and move forward by their sum. The state is the square you are on.',
+    'What do you need to know to find the probability distribution of your next square?',
+    ['Nothing: every square is equally likely','Only the square you are on now','All the squares you have visited so far'],1,
+    ['The next square depends on where you are now. From square 5 you can only reach squares 7 to 17.','The current square plus the dice gives the next square. How you reached the current square does not matter. This is the Markovian property.','Once you know the current square, the earlier squares add no information.']);
+  add('11','cards','nextword',11,'Choose a state that is enough',
+    'You turn over the cards of a 52-card deck (26 red, 26 black) one by one and do not put them back. You want the probability that the next card is red.',
+    'Which state makes this process a Markov chain?',
+    ['The colour of the last card','The number of cards turned over so far','The numbers of red and black cards still in the deck'],2,
+    ['After red, red, red there are 23 reds among 49 cards. After black, black, red there are 25. The last colour is the same but the probability is different, so this state is not enough.','After 10 cards the deck can still hold 26 reds or only 16 reds. The count alone is not enough.','These two numbers give the probability of red, and after the next card they give the new state. No earlier history is needed. The Markovian property depends on how you define the state.']);
   add('11','memory','insurance',52,'Remember what the question needs',
     'Premiums depend on accidents in the last two years. This year’s accident probability depends on whether an accident occurred last year.',
     'Which state determines both the current premium and the transition law?',

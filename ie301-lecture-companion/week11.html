@@ -163,7 +163,8 @@
   <h2>Where does P² come from? <span class="chip">Slides 22–33</span></h2>
   <p class="howto">
     Chapman-Kolmogorov is just “sum over every stopover”. Pick a start, a destination, and the number
-    of steps — every path is listed with its probability product, and their sum is exactly the Pⁿ entry.
+    of steps. The picture follows 100 people (1000 for three steps) who all start in the same state.
+    The list below gives every path with its probability product, and their sum is exactly the Pⁿ entry.
   </p>
   <div class="controls">
     <span class="segwrap">
@@ -184,6 +185,8 @@
       <span class="readout"><b id="pt-nv">2</b></span>
     </div>
   </div>
+  <canvas class="viz short" id="c-pt" style="height:300px"></canvas>
+  <p class="status info" id="pt-people"></p>
   <div class="pathlist" id="pt-list"></div>
   <p class="status info" id="pt-status"></p>
   <p class="note">
@@ -204,6 +207,7 @@
       <button class="seg active" data-k="A">Gambler’s ruin</button>
       <button class="seg" data-k="B">Slide 37 chain</button>
       <button class="seg" data-k="C">Slide 47 chain</button>
+      <button class="seg" data-k="E">Student journey (made up)</button>
       <button class="seg" data-k="D">The cycle (slide 49)</button>
     </span>
   </div>
@@ -266,6 +270,9 @@
 <script>
 const el = id => document.getElementById(id);
 const fmt = (v, d = 2) => Number(v).toFixed(d);
+// A lesson stop can open an activity in a named starting view (?mode=...): the
+// deck visits two activities twice, each time at the slide that asks the question.
+const START_MODE = new URLSearchParams(location.search).get('mode');
 
 const matMul = (A, B) => A.map((row, i) => B[0].map((_, j) => row.reduce((s, a, k) => s + a * B[k][j], 0)));
 const matPow = (P, n) => { let R = P; for (let k = 1; k < n; k++) R = matMul(R, P); return R; };
@@ -457,6 +464,122 @@ const matPow = (P, n) => { let R = P; for (let k = 1; k < n; k++) R = matMul(R, 
     const st = el('pt-status');
     st.className = 'status ok';
     st.textContent = '(P' + (n === 2 ? '²' : '³') + ')' + '[' + m.names[from] + ', ' + m.names[to] + '] = ' + fmt(Pn[from][to], 4) + ' — identical to the path sum, as Chapman-Kolmogorov promises.';
+    drawPeople();
+  }
+
+  // === HEAD COUNT: the same sum, told with people ===
+  // WHY: every probability in both examples has one decimal, so 10 people per
+  // step keep every count a whole number (100 for two steps, 1000 for three).
+  const PEOPLE_PER_STEP = 10;
+  const canvas = el('c-pt');
+
+  // people[s][j] = how many of the starters are in state j after s steps
+  function headCounts(m, from, n) {
+    const start = m.names.map((_, j) => j === from ? Math.pow(PEOPLE_PER_STEP, n) : 0);
+    const people = [start];
+    for (let s = 1; s <= n; s++) {
+      people.push(m.names.map((_, j) => Math.round(people[s - 1].reduce((sum, c, i) => sum + c * m.P[i][j], 0))));
+    }
+    return people;
+  }
+
+  function drawPeople() {
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
+    const m = MODELS[model];
+    const from = +el('pt-from').value, to = +el('pt-to').value, n = +el('pt-n').value;
+    const k = m.names.length;
+    const people = headCounts(m, from, n);
+    const arrived = people[n][to], total = people[0][from];
+
+    const { ctx, w, h } = VIZ.setup(canvas);
+    const t = VIZ.theme();
+    ctx.clearRect(0, 0, w, h);
+    const narrow = w < 560;
+    const fontScale = (parseFloat(VIZ.cssv('--viz-font-scale')) || 1) * (narrow ? 0.9 : 1);
+    const px = (size, bold) => (bold ? '700 ' : '') + Math.round(size * fontScale) + 'px system-ui, sans-serif';
+    const headH = 26 * fontScale;
+    const colW = w / (n + 1);
+    const boxW = Math.min(150 * fontScale, colW * 0.62);
+    const boxH = Math.min(52 * fontScale, (h - headH - 8) / k * 0.66);
+    const colX = s => colW * (s + 0.5);
+    // the first and last columns hold one box (start, destination); the others one per state
+    const rowY = (s, j) => (s === 0 || s === n)
+      ? headH + (h - headH) / 2
+      : headH + (h - headH) * (j + 0.5) / k;
+
+    // column headings
+    ctx.fillStyle = t.ink2;
+    ctx.font = px(13);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let s = 0; s <= n; s++) {
+      ctx.fillText(s === 0 ? 'start' : 'after ' + s + (s === 1 ? ' step' : ' steps'), colX(s), headH / 2);
+    }
+
+    function arrow(s, i, j, count, intoDestination, showCount) {
+      const x0 = colX(s) + boxW / 2 + 3, y0 = rowY(s, i);
+      const x1 = colX(s + 1) - boxW / 2 - 5, y1 = rowY(s + 1, j);
+      const ang = Math.atan2(y1 - y0, x1 - x0);
+      ctx.save();
+      ctx.strokeStyle = ctx.fillStyle = intoDestination ? t.good : t.axis;
+      ctx.lineWidth = intoDestination ? 2.5 : 1.5;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x1 + 4 * Math.cos(ang), y1 + 4 * Math.sin(ang));
+      ctx.lineTo(x1 - 8 * Math.cos(ang - 0.45), y1 - 8 * Math.sin(ang - 0.45));
+      ctx.lineTo(x1 - 8 * Math.cos(ang + 0.45), y1 - 8 * Math.sin(ang + 0.45));
+      ctx.closePath(); ctx.fill();
+      if (showCount) {
+        // the count sits on the arrow, on a patch of the background so the line does not cross it
+        const lx = x0 + (x1 - x0) * 0.5, ly = y0 + (y1 - y0) * 0.5;
+        const text = String(count);
+        ctx.font = px(13, true);
+        const tw = ctx.measureText(text).width + 8, th = 18 * fontScale;
+        ctx.fillStyle = t.surface;
+        ctx.fillRect(lx - tw / 2, ly - th / 2, tw, th);
+        ctx.fillStyle = t.ink;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(text, lx, ly + 1);
+      }
+      ctx.restore();
+    }
+
+    function box(s, j, count, kind) {
+      const cx = colX(s), cy = rowY(s, j);
+      ctx.save();
+      ctx.fillStyle = t.region;
+      ctx.strokeStyle = kind === 'destination' ? t.good : t.s1;
+      ctx.lineWidth = kind === 'destination' ? 3 : 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - boxW / 2, cy - boxH / 2, boxW, boxH, 8);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = t.ink;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = px(13, true);
+      ctx.fillText(m.names[j], cx, cy - boxH * 0.2);
+      ctx.font = px(13);
+      ctx.fillText(count + (narrow ? '' : ' people'), cx, cy + boxH * 0.22);
+      ctx.restore();
+    }
+
+    // arrows first, boxes on top
+    for (let s = 0; s < n; s++) {
+      const lastStep = s === n - 1;
+      const sources = s === 0 ? [from] : m.names.map((_, i) => i);
+      const targets = lastStep ? [to] : m.names.map((_, j) => j);
+      // WHY: nine numbered arrows between two full columns are unreadable; the boxes carry those counts
+      const showCount = sources.length * targets.length <= 4;
+      sources.forEach(i => targets.forEach(j => {
+        const moved = Math.round(people[s][i] * m.P[i][j]);
+        if (moved > 0) arrow(s, i, j, moved, lastStep, showCount);
+      }));
+    }
+    box(0, from, total, 'start');
+    for (let s = 1; s < n; s++) m.names.forEach((_, j) => box(s, j, people[s][j], 'middle'));
+    box(n, to, arrived, 'destination');
+
+    el('pt-people').textContent = total + ' people start at ' + m.names[from] + '. After ' + n + ' steps, ' +
+      arrived + ' of them are at ' + m.names[to] + ': ' + arrived + '/' + total + ' = ' + fmt(arrived / total, n) + '.';
   }
 
   el('pt-beer').addEventListener('click', () => { model = 'beer'; el('pt-beer').classList.add('active'); el('pt-cola').classList.remove('active'); fillSelects(); update(); });
@@ -465,6 +588,8 @@ const matPow = (P, n) => { let R = P; for (let k = 1; k < n; k++) R = matMul(R, 
   el('pt-n').addEventListener('input', update);
   fillSelects();
   update();
+  if (START_MODE === 'cola') el('pt-cola').click();   // the cola slides ask "Cola 2 → Cola 1 in two purchases"
+  VIZ.register(canvas, drawPeople);   // redraw on resize and theme change
 })();
 
 /* ============================================================
@@ -496,13 +621,39 @@ const matPow = (P, n) => { let R = P; for (let k = 1; k < n; k++) R = matMul(R, 
       names: ['1', '2', '3'],
       P: [[0, 1, 0], [0, 0, 1], [1, 0, 0]],
       truth: null, period: 3,
+      intro: 'This chain marches 1 → 2 → 3 → 1 forever. What is its period?',
       explain: 'Returns to any state are possible only at times 3, 6, 9, … — period 3 (slide 49). Recurrent but periodic ⇒ NOT ergodic (slide 50).',
     },
+    // A story for slides 42–45 (owner, 2026-11-29). Not a slide example: the
+    // numbers are made up, and both texts below say so.
+    E: {
+      names: ['Y1', 'Y2', 'Y3', 'Y4', 'Grad', 'Left'],
+      P: [
+        [0.1, 0.8, 0, 0, 0, 0.1],
+        [0, 0.1, 0.8, 0, 0, 0.1],
+        [0, 0, 0.1, 0.8, 0, 0.1],
+        [0, 0, 0, 0.1, 0.8, 0.1],
+        [0, 0, 0, 0, 1, 0],
+        [0, 0, 0, 0, 0, 1],
+      ],
+      truth: ['T', 'T', 'T', 'T', 'A', 'A'],
+      loopBelow: [5],                                        // four arrows arrive at "Left" from above
+      labelAt: (from, to) => to === 5 ? 0.3 : null,          // null = the usual place, the middle of the arrow
+      intro: 'A student is in Year 1 to Year 4 (Y1–Y4). Each year the student repeats the year, moves on, or leaves the university (Left). After Year 4 comes graduation (Grad). The numbers are made up; this example is not on the slides. Click a state to select it.',
+      explain: 'Y1–Y4 are transient: a student can repeat a year, but after moving on never returns to it (slide 42). Grad and Left are absorbing: pᵢᵢ = 1 (slide 45). Every student ends in one of the two. Made-up numbers; this example is not on the slides.',
+    },
   };
+  const DEFAULT_INTRO = 'Click a state to select it.';
   let key = 'A', sel = null, labels = {}, checked = false;
 
   function nodePos(i, n, w, h) {
     if (key === 'A') return { x: 60 + (w - 120) * i / (n - 1), y: h / 2 };
+    if (key === 'E') {
+      // the four years and graduation in one row; "Left" below the middle of the years
+      const rowX = col => 50 + (w - 100) * col / 4;
+      // heights leave room for the loops: above the row of years, below "Left"
+      return i <= 4 ? { x: rowX(i), y: h * 0.34 } : { x: rowX(1.5), y: h * 0.68 };
+    }
     const a = -Math.PI / 2 + 2 * Math.PI * i / n;
     return { x: w / 2 + Math.min(w, h) * 0.34 * Math.cos(a), y: h / 2 + Math.min(h, h) * 0.33 * Math.sin(a) };
   }
@@ -524,13 +675,15 @@ const matPow = (P, n) => { let R = P; for (let k = 1; k < n; k++) R = matMul(R, 
       ctx.fillStyle = t.axis;
       ctx.lineWidth = 1.5;
       if (i === j) {
+        // the loop sits above the state, or below it where arrows arrive from above
+        const side = (m.loopBelow || []).includes(i) ? 1 : -1;
         ctx.beginPath();
-        ctx.arc(a.x, a.y - 34, 14, 0.6 * Math.PI, 2.6 * Math.PI);
+        ctx.arc(a.x, a.y + side * 34, 14, 0.6 * Math.PI, 2.6 * Math.PI);
         ctx.stroke();
         ctx.fillStyle = t.muted;
         ctx.font = '11px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(fmt(m.P[i][j], 2), a.x, a.y - 56);
+        ctx.fillText(fmt(m.P[i][j], 2), a.x, a.y + side * 56 + (side > 0 ? 8 : 0));
       } else {
         const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
         const ux = dx / L, uy = dy / L;
@@ -552,10 +705,24 @@ const matPow = (P, n) => { let R = P; for (let k = 1; k < n; k++) R = matMul(R, 
         ctx.lineTo(ex - 9 * Math.cos(ang + 0.4), ey - 9 * Math.sin(ang + 0.4));
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = t.muted;
         ctx.font = '11px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(fmt(m.P[i][j], 2), mx, my - 4);
+        const text = fmt(m.P[i][j], 2);
+        const along = m.labelAt ? m.labelAt(i, j) : null;
+        if (along === null) {
+          ctx.fillStyle = t.muted;
+          ctx.fillText(text, mx, my - 4);
+        } else {
+          // several arrows meet in one state: the number moves towards its own
+          // start and sits on a patch of the background, so no line crosses it
+          const lx = sx + (ex - sx) * along, ly = sy + (ey - sy) * along;
+          const tw = ctx.measureText(text).width + 6;
+          ctx.fillStyle = t.surface;
+          ctx.fillRect(lx - tw / 2, ly - 8, tw, 16);
+          ctx.fillStyle = t.muted;
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, lx, ly);
+        }
       }
       ctx.restore();
     }
@@ -646,12 +813,13 @@ const matPow = (P, n) => { let R = P; for (let k = 1; k < n; k++) R = matMul(R, 
       el('cl-labels').style.display = key === 'D' ? 'none' : '';
       el('cl-period').style.display = key === 'D' ? '' : 'none';
       el('cl-status').className = 'status info';
-      el('cl-status').textContent = key === 'D' ? 'This chain marches 1 → 2 → 3 → 1 forever. What is its period?' : 'Click a state to select it.';
+      el('cl-status').textContent = PRESETS[key].intro || DEFAULT_INTRO;
       draw();
     });
   });
 
   VIZ.register(canvas, draw);
+  if (START_MODE === 'period') document.querySelector('#cl-presets button[data-k="D"]').click();   // the period slide shows this chain
 })();
 
 /* ============================================================

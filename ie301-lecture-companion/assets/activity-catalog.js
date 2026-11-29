@@ -277,13 +277,6 @@ window.LESSON_ACTIVITIES = {
     "title": "Poisson arrivals, live",
     "scored": false
   },
-  "week11:weather": {
-    "key": "week11:weather",
-    "week": "week11",
-    "id": "weather",
-    "title": "Centerville weather: watching memory fade",
-    "scored": false
-  },
   "week11:gambler": {
     "key": "week11:gambler",
     "week": "week11",
@@ -298,12 +291,35 @@ window.LESSON_ACTIVITIES = {
     "title": "Where does P² come from?",
     "scored": false
   },
+  "week11:weather": {
+    "key": "week11:weather",
+    "week": "week11",
+    "id": "weather",
+    "title": "Centerville weather: watching memory fade",
+    "scored": false
+  },
+  "week11:paths:cola": {
+    "key": "week11:paths:cola",
+    "week": "week11",
+    "id": "paths",
+    "title": "Where does P² come from?",
+    "scored": false,
+    "mode": "cola"
+  },
   "week11:classify": {
     "key": "week11:classify",
     "week": "week11",
     "id": "classify",
     "title": "Transient, recurrent or absorbing?",
     "scored": false
+  },
+  "week11:classify:period": {
+    "key": "week11:classify:period",
+    "week": "week11",
+    "id": "classify",
+    "title": "Transient, recurrent or absorbing?",
+    "scored": false,
+    "mode": "period"
   },
   "week11:insurance": {
     "key": "week11:insurance",
