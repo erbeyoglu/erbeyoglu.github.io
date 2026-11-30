@@ -272,18 +272,34 @@ function quadContours(p, t, Q, cx, cy, levels) {
 (() => {
   const canvas = el('c-cl');
   const PRESETS = [
-    { f: (x, y) => x * x + y * y, ans: 'min',
-      minors: 'H = [[2, 0], [0, 2]]: H₁ = 2 > 0, H₂ = 4 > 0 — all positive → local MIN.' },
-    { f: (x, y) => -x * x - 3 * y * y, ans: 'max',
-      minors: 'H = [[−2, 0], [0, −6]]: H₁ = −2 (sign of (−1)¹), H₂ = 12 (sign of (−1)²) → local MAX.' },
-    { f: (x, y) => x * x - 4 * y * y, ans: 'saddle',
-      minors: 'H = [[2, 0], [0, −8]]: H₂ = −16 ≠ 0 but the sign patterns fail → SADDLE.' },
-    { f: (x, y) => x ** 4 + y ** 4, ans: 'inconclusive',
-      minors: 'H(0,0) = [[0, 0], [0, 0]]: H₂ = 0 → the test is INCONCLUSIVE (slide 5). Here it happens to be a min — but the minors cannot tell you.' },
+    // H holds the Hessian entries as display text, row by row.
+    { f: (x, y) => x * x + y * y, ans: 'min', hName: 'H', H: [['2', '0'], ['0', '2']],
+      minors: 'H₁ = 2 > 0, H₂ = 4 > 0 — all positive → local MIN.' },
+    { f: (x, y) => -x * x - 3 * y * y, ans: 'max', hName: 'H', H: [['−2', '0'], ['0', '−6']],
+      minors: 'H₁ = −2 (sign of (−1)¹), H₂ = 12 (sign of (−1)²) → local MAX.' },
+    { f: (x, y) => x * x - 4 * y * y, ans: 'saddle', hName: 'H', H: [['2', '0'], ['0', '−8']],
+      minors: 'H₂ = −16 ≠ 0 but the sign patterns fail → SADDLE.' },
+    { f: (x, y) => x ** 4 + y ** 4, ans: 'inconclusive', hName: 'H(0,0)', H: [['0', '0'], ['0', '0']],
+      minors: 'H₂ = 0 → the test is INCONCLUSIVE (slide 5). Here it happens to be a min — but the minors cannot tell you.' },
   ];
   let idx = 0;
 
   const names = { min: 'a local MIN', max: 'a local MAX', saddle: 'a SADDLE', inconclusive: 'inconclusive by the minor test' };
+
+  // Writes "<prefix>H = <2 x 2 matrix> <minor test>" into the status line, with
+  // the Hessian as a real matrix (the shared .matrix style), not as one line of text.
+  function showMinors(prefix) {
+    const pr = PRESETS[idx];
+    const matrix = document.createElement('span');
+    matrix.className = 'matrix';
+    matrix.style.margin = '0 10px 0 6px';
+    pr.H.flat().forEach(entry => {
+      const cell = document.createElement('span');
+      cell.textContent = entry;
+      matrix.appendChild(cell);
+    });
+    el('cl-status').replaceChildren(prefix + pr.hName + ' =', matrix, pr.minors);
+  }
 
   function draw() { wireframe(canvas, PRESETS[idx].f, 1.6); }
 
@@ -302,13 +318,12 @@ function quadContours(p, t, Q, cx, cy, levels) {
       const st = el('cl-status');
       const ok = btn.dataset.ans === pr.ans;
       st.className = ok ? 'status ok' : 'status bad';
-      st.textContent = (ok ? '✓ Correct — ' : '✗ It is ' + names[pr.ans] + '. ') + pr.minors;
+      showMinors(ok ? '✓ Correct — ' : '✗ It is ' + names[pr.ans] + '. ');
     });
   });
   el('cl-show').addEventListener('click', () => {
-    const st = el('cl-status');
-    st.className = 'status info';
-    st.textContent = PRESETS[idx].minors;
+    el('cl-status').className = 'status info';
+    showMinors('');
   });
 
   VIZ.register(canvas, draw);

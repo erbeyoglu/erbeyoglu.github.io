@@ -272,6 +272,7 @@ button.seg { border-radius: 0; margin-left: -1px; }
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   text-align: center;
+  vertical-align: middle;   /* sits on the text line when used inside a sentence */
 }
 
 .status { margin: 10px 0 0; font-weight: 600; min-height: 1.5em; }

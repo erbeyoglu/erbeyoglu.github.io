@@ -408,8 +408,8 @@ function quadContours(p, t, Q, cx, cy, levels, color) {
     ans.b.forEach((v, i) => { el('qn-b' + (i + 1)).value = v; });
     const st = el('qn-status');
     st.className = 'status info';
-    st.textContent = 'c = (' + ans.c + '), Q = [[' + ans.Q[0] + '], [' + ans.Q[1] + ']], A = '
-      + ans.A.map(row => '[' + row + ']').join(' ') + ', b = (' + ans.b + ') — check each entry against the recipe below.';
+    // The answer is already in the matrix boxes above; the status does not repeat it as text.
+    st.textContent = 'The answer is in the boxes above. Check each entry against the recipe below.';
   }
 
   el('qn-pA').addEventListener('click', () => { cur = 'A'; el('qn-pA').classList.add('active'); el('qn-pB').classList.remove('active'); clearInputs(); });
