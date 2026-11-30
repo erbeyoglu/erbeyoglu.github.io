@@ -1,5 +1,7 @@
 /* Authored checkpoints. beforeSlide refers to the shared lecture PDF, not
-   the animated page number. The deck builder inserts a separate poll view. */
+   the animated page number. The deck builder inserts a separate poll view.
+   A question whose answer is null has no correct option: the results show the
+   counts only, and its explanations are plain notes printed under them. */
 window.MODELING = (() => {
   const questions = [];
   function add(week, key, widget, beforeSlide, title, context, prompt, options, answer, explanations, optional = false) {
@@ -134,6 +136,11 @@ window.MODELING = (() => {
   // "Is it a Markov chain?" — three votes right after the definition on slide 10
   // (owner, 2026-11-29). These examples are not on the slides. The ladder is:
   // the next state needs nothing / needs only the current state / needs a better state.
+  add('11','bet','nextword',11,'Place your bet',
+    'A roulette wheel has 37 pockets: 18 red, 18 black and 1 green. The last five spins were all red. You decide to join the game on the sixth spin.',
+    'Which colour do you bet on?',
+    ['Black','Red','Green'],null,
+    ['The next question looks at the probabilities.']);
   add('11','roulette','nextword',11,'Does the wheel remember?',
     'A roulette wheel has 37 pockets: 18 red, 18 black and 1 green. The state is the colour of the spin. The last five spins were all red.',
     'What is the probability that the next spin is red?',

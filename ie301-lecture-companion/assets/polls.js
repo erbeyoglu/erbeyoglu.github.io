@@ -104,7 +104,10 @@
         ? `<button class="learning-choice" data-choice="${i}" aria-pressed="false"><span class="learning-letter">${i < q.options.length ? String.fromCharCode(65+i) : '?'}</span><span>${escape(label)}</span></button>`
         : `<div class="learning-choice"><span class="learning-letter">${i < q.options.length ? String.fromCharCode(65+i) : '?'}</span><span>${escape(label)}</span></div>`).join('') + '</div>';
   }
+  // A question with answer null has no correct option (modeling-data.js).
+  const hasAnswer = q => q.answer !== null;
   function explanations(q, includeConnection = false) {
+    if (!hasAnswer(q)) return '<h3>No right or wrong answer</h3>' + q.explanations.map(note => `<p>${escape(note)}</p>`).join('');
     return `<h3>Answer: ${String.fromCharCode(65+q.answer)}</h3><p><strong>${escape(q.options[q.answer])}</strong></p>
       <ol class="learning-explanations" type="A">${q.explanations.map((e,i) => `<li>${i===q.answer ? '<b>Correct.</b> ' : ''}${escape(e)}</li>`).join('')}</ol>`+
       (includeConnection && q.todayConnection ? `<div class="learning-notice"><strong>Keep this idea for today:</strong> ${escape(q.todayConnection)}</div>` : '');
@@ -162,7 +165,7 @@
     $('poll-history-load').onclick=() => action(async()=>{
       const rounds=await get('rounds');
       const past=Object.values(rounds||{}).map(r=>r.snapshot).filter(s=>s && MODELING.get(s.questionId)).sort((a,b)=>a.closedAt-b.closedAt);
-      $('poll-history').innerHTML=past.length ? past.map((s,i)=>{const q=MODELING.get(s.questionId);return `<details><summary>Round ${i+1} · ${escape(q.title)} · ${s.total} responses</summary><p>${s.counts.map((n,j)=>(j<q.options.length?String.fromCharCode(65+j):'?')+': '+n).join(' · ')}</p><p>Answer: ${String.fromCharCode(65+q.answer)}</p></details>`;}).join('') : '<p>No closed rounds yet.</p>';
+      $('poll-history').innerHTML=past.length ? past.map((s,i)=>{const q=MODELING.get(s.questionId);return `<details><summary>Round ${i+1} · ${escape(q.title)} · ${s.total} responses</summary><p>${s.counts.map((n,j)=>(j<q.options.length?String.fromCharCode(65+j):'?')+': '+n).join(' · ')}</p>${hasAnswer(q) ? `<p>Answer: ${String.fromCharCode(65+q.answer)}</p>` : ''}</details>`;}).join('') : '<p>No closed rounds yet.</p>';
     });
     $('poll-local').onclick=() => { const url = new URL(location.href); url.search='?class=1&week='+week+'&q='+selected+'&theme=projector'; window.open(url.href,'_blank','noopener'); };
     renderHost();
