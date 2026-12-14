@@ -219,5 +219,5 @@ window.VIZ = (() => {
     canvas.parentNode.insertBefore(wrap, canvas);
   }
 
-  return { cssv, theme, setup, plot, axes, curve, dot, star, label, register, pointer, hint };
+  return { cssv, font, theme, setup, plot, axes, curve, dot, star, label, register, pointer, hint };
 })();

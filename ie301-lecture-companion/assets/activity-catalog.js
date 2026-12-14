@@ -332,36 +332,54 @@ window.LESSON_ACTIVITIES = {
     "key": "week13:steady",
     "week": "week13",
     "id": "steady",
-    "title": "Watch the distribution settle",
+    "title": "Which split stays the same tomorrow?",
     "scored": false
   },
   "week13:premium": {
     "key": "week13:premium",
     "week": "week13",
     "id": "premium",
-    "title": "The long-run premium",
+    "title": "Follow 1000 customers: what does the average customer pay?",
     "scored": false
   },
-  "week13:camera": {
-    "key": "week13:camera",
+  "week13:camera:cost": {
+    "key": "week13:camera:cost",
     "week": "week13",
     "id": "camera",
-    "title": "The camera store: cost per week & time to stockout",
-    "scored": false
+    "title": "Run the camera store",
+    "scored": false,
+    "mode": "cost"
+  },
+  "week13:camera:stockout": {
+    "key": "week13:camera:stockout",
+    "week": "week13",
+    "id": "camera",
+    "title": "Run the camera store",
+    "scored": false,
+    "mode": "stockout"
   },
   "week13:accounts": {
     "key": "week13:accounts",
     "week": "week13",
     "id": "accounts",
-    "title": "Paid or written off?",
+    "title": "Follow 1000 accounts: how many are never paid?",
     "scored": false
   },
-  "week13:freezco": {
-    "key": "week13:freezco",
+  "week13:freezco:count": {
+    "key": "week13:freezco:count",
     "week": "week13",
     "id": "freezco",
-    "title": "Design Freezco’s warranty",
-    "scored": false
+    "title": "Follow 10 000 fridges through the warranty",
+    "scored": false,
+    "mode": "count"
+  },
+  "week13:freezco:cost": {
+    "key": "week13:freezco:cost",
+    "week": "week13",
+    "id": "freezco",
+    "title": "Follow 10 000 fridges through the warranty",
+    "scored": false,
+    "mode": "cost"
   },
   "week13:hth": {
     "key": "week13:hth",

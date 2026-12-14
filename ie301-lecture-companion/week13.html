@@ -17,6 +17,14 @@
   table.dp { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.9rem; margin: 8px 0 14px; }
   table.dp th, table.dp td { border: 1px solid var(--grid); padding: 4px 10px; text-align: right; }
   table.dp th { color: var(--ink-2); }
+  table.dp tbody th { text-align: left; font-weight: 600; }
+  /* WHY: .controls, .segwrap and .readout set their own display, which beats the
+     hidden attribute; the camera store and Freezco hide parts of themselves per deck stop. */
+  .widget [hidden] { display: none !important; }
+  ol.cm-log { margin: 6px 0 10px; padding-left: 0; list-style: none; font-size: 0.92rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  ol.cm-log li { padding: 2px 0; }
+  ol.cm-log li:last-child { color: var(--ink); }
+  .cm-path { font-variant-numeric: tabular-nums; min-height: 1.4em; margin: 6px 0; }
 </style>
 <script src="assets/course-nav.js"></script>
 </head>
@@ -27,10 +35,10 @@
   <div class="sub"><a href="../ie301-lecture-companion.html" style="color:inherit">← Course home</a> · interactive companion, used alongside the slides</div>
   <div class="theme-switch" id="theme-switch"></div>
   <nav class="widgets">
-    <a href="#steady">1 · Reaching steady state</a>
+    <a href="#steady">1 · The split that stays</a>
     <a href="#twocounts">2 · What π means</a>
-    <a href="#premium">3 · Long-run premium</a>
-    <a href="#camera">4 · Camera store</a>
+    <a href="#premium">3 · Insurance customers</a>
+    <a href="#camera">4 · Run the camera store</a>
     <a href="#accounts">5 · Accounts receivable</a>
     <a href="#freezco">6 · Freezco warranty</a>
     <a href="#hth">7 · The HTH game</a>
@@ -41,28 +49,28 @@
 <main>
 <!-- ================= WIDGET 1 : STEADY STATE ================= -->
 <section class="widget" id="steady">
-  <h2>Watch the distribution settle <span class="chip">Slides 3–15</span></h2>
-  <p class="howto">
-    Start the chain anywhere you like — even 100% in one state — and <b>advance step by step</b>.
-    The bars drift to the dashed steady-state levels no matter where you begin. That is Theorem 1.
-  </p>
+  <h2>Which split stays the same tomorrow? <span class="chip">Slides 8–9</span></h2>
+  <p class="howto" id="ss-howto"></p>
   <div class="controls">
     <span class="segwrap">
-      <button class="seg active" id="ss-weather">Weather (slide 9)</button>
-      <button class="seg" id="ss-cola">Cola (slide 14)</button>
+      <button class="seg active" id="ss-weather">Weather: 100 towns</button>
+      <button class="seg" id="ss-cola">Cola: 300 shoppers</button>
     </span>
-    <span class="segwrap" id="ss-starts"></span>
-    <button id="ss-step" class="primary">Advance one step</button>
-    <button id="ss-run">Advance 10</button>
-    <span class="readout">step: <b id="ss-n">0</b></span>
+    <div class="group">
+      <label for="ss-today" id="ss-today-label"></label>
+      <input type="range" id="ss-today" step="5">
+      <span class="readout"><b id="ss-todayv"></b></span>
+    </div>
   </div>
-  <canvas class="viz short" id="c-ss" style="height:300px"></canvas>
+  <canvas class="viz short" id="c-ss" style="height:360px"></canvas>
   <p class="status info" id="ss-status"></p>
-  <p class="note" id="ss-note">
-    Steady-state equations (slide 8): π = πP together with Σπⱼ = 1. Weather: π₀ = 0.8π₀ + 0.6π₁ and
-    π₀ + π₁ = 1 give π = (0.75, 0.25) (slide 9). Interpretation: the long-run <em>fraction of time</em>
-    in each state — not that the chain stops moving.
-  </p>
+  <div class="controls">
+    <button id="ss-run">Let 15 days pass</button>
+  </div>
+  <div id="ss-run-box" hidden>
+    <canvas class="viz short" id="c-ss-run" style="height:230px"></canvas>
+    <p class="status info" id="ss-run-status"></p>
+  </div>
 </section>
 
 <!-- ================= WIDGET 2 : INSURANCE PREMIUM ================= -->
@@ -97,119 +105,124 @@
 </section>
 
 <section class="widget" id="premium">
-  <h2>The long-run premium <span class="chip">Slides 24–27</span></h2>
+  <h2>Follow 1000 customers: what does the average customer pay? <span class="chip">Slides 24–26</span></h2>
   <p class="howto">
-    Week 11’s insurance chain, now solved: states (year before, last year), premiums $250 (NN),
-    $400 (NY or YN), $800 (YY). <b>Move the accident probabilities</b> and watch the steady state and
-    the company’s long-run average premium respond.
+    The premium depends on the last two years: $250 after no accident (NN), $400 after one (NY or YN),
+    $800 after two (YY). After a year with no accident the chance of an accident is 3%, after an accident 10%.
+    <b>Guess first:</b> in the long run, does the average customer pay about $250, about $300, or more than $400 a year?
+    Then <b>let the years pass</b>.
   </p>
   <div class="controls">
-    <div class="group">
-      <label for="pm-pn">P(accident | last year N)</label>
-      <input type="range" id="pm-pn" min="0.01" max="0.15" step="0.01" value="0.03" style="width:170px">
-      <span class="readout"><b id="pm-pnv">3</b>%</span>
-    </div>
-    <div class="group">
-      <label for="pm-py">P(accident | last year Y)</label>
-      <input type="range" id="pm-py" min="0.05" max="0.40" step="0.01" value="0.10" style="width:170px">
-      <span class="readout"><b id="pm-pyv">10</b>%</span>
-    </div>
-    <span class="readout" style="font-size:1.05rem">long-run average premium: <b id="pm-avg">—</b></span>
+    <span class="segwrap">
+      <button class="seg active" id="pm-clean">Start: 1000 clean records (NN)</button>
+      <button class="seg" id="pm-risky">Start: 1000 with two accidents (YY)</button>
+    </span>
+    <button id="pm-step" class="primary">Next year</button>
+    <button id="pm-run">Next 5 years</button>
+    <span class="readout">year <b id="pm-year">0</b></span>
+    <span class="readout">premium per customer this year: <b id="pm-avg">—</b></span>
   </div>
-  <canvas class="viz short" id="c-pm" style="height:260px"></canvas>
+  <canvas class="viz short" id="c-pm" style="height:330px"></canvas>
   <p class="status info" id="pm-status"></p>
-  <div class="note">
-    This chain is ergodic (slide 26): irreducible, recurrent, aperiodic — so π exists and is unique.
-    The average premium is Σ πᵢ·premiumᵢ, the standard long-run-cost use of steady states (slide 13).
-    <details class="spoiler"><summary>spoiler — open after the class has answered</summary>At the slides’ numbers: π ≈ (0.939, 0.029, 0.029, 0.003) → about $260 per customer-year.
-  </details></div>
 </section>
 
 <!-- ================= WIDGET 3 : CAMERA STORE ================= -->
 <section class="widget" id="camera">
-  <h2>The camera store: cost per week &amp; time to stockout <span class="chip">Slides 28–33, 37–47</span></h2>
-  <p class="howto">
-    Weekly demand is Poisson(1); whenever the week ends empty, the store orders 3 cameras (cost 10 + 25z);
-    each unmet demand costs $50. The chain below is fully computed from that policy. Vote first:
-    starting the week with 3 cameras, how long until the first stockout — 2, 3½, or 5 weeks?
-  </p>
-  <div class="controls">
-    <span class="readout">long-run average cost: <b id="cm-cost">—</b> / week</span>
-    <span class="segwrap" id="cm-starts">
-      <button class="seg" data-i="1">start with 1</button>
-      <button class="seg" data-i="2">start with 2</button>
-      <button class="seg active" data-i="3">start with 3</button>
+  <h2>Run the camera store <span class="chip">Slides 28–33, 46–47</span></h2>
+  <div class="controls" id="cm-pick">
+    <span class="segwrap">
+      <button class="seg active" id="cm-pick-cost">What does a week cost?</button>
+      <button class="seg" id="cm-pick-out">When do we run out?</button>
     </span>
-    <span class="readout">expected weeks to stockout μ<sub>i0</sub> = <b id="cm-mu">—</b></span>
-    <button id="cm-sim" class="primary">Simulate 1000 stockouts 🎲</button>
-    <span class="readout">simulated average: <b id="cm-simv">—</b></span>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
-    <div>
-      <table class="dp" id="cm-matrix"></table>
-      <table class="dp" id="cm-pi"></table>
+
+  <div id="cm-cost-part">
+    <p class="howto">
+      Each week some customers come for the camera: 0, 1, 2, … with the Poisson chances of mean 1 from the slide.
+      When a week ends with no camera left, the store orders 3 for $10 + $25 × 3 = $85. Each customer who finds
+      the shelf empty costs $50. <b>Guess first:</b> what does the store pay in an average week: about $10, about $30,
+      or about $85? Then <b>run the store</b>, a week at a time or many years at once.
+    </p>
+    <div class="controls">
+      <button id="cm-week" class="primary">Run 1 week</button>
+      <button id="cm-year">Run 1 year</button>
+      <button id="cm-long">Run 1000 years</button>
+      <button id="cm-restart">Start over</button>
+      <span class="readout">weeks run: <b id="cm-weeks">0</b></span>
+      <span class="readout">average cost per week: <b id="cm-avg">—</b></span>
     </div>
-    <div id="cm-work" style="font-size:0.92rem;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:pre-line;flex:1 1 300px;min-width:260px"></div>
+    <ol class="cm-log" id="cm-log"></ol>
+    <table class="dp" id="cm-table"></table>
+    <p class="status info" id="cm-cost-status"></p>
   </div>
-  <p class="status info" id="cm-status"></p>
-  <div class="note">
-    Two of the slides’ workhorse ideas in one example: the steady-state costs
-    k(i) weight the π’s into a long-run $/week (slides 32–33), and the mean first passage times
-    \(\mu_{i0} = 1 + \sum_{j \ne 0} p_{ij}\,\mu_{j0}\) (slide 43) answer “how long until we run out?”.
-    <details class="spoiler"><summary>spoiler — open after the class has answered</summary>
-    μ₃₀ = 3.50 weeks (slide 47), μ₂₀ ≈ 2.51, μ₁₀ ≈ 1.58; the long-run cost is ≈ $31.46/week.
-  </details></div>
+
+  <div id="cm-out-part" hidden>
+    <p class="howto">
+      The slide asks: the shelf has 3 cameras and nothing is ordered until it is empty. How many weeks until
+      the shelf is empty? <b>Guess first:</b> about 2, about 3½, or about 5 weeks?
+      Then <b>play one run</b>: the store sells week by week until the shelf is empty, and that run's number of
+      weeks becomes one square in the chart.
+    </p>
+    <div class="controls">
+      <div class="group">
+        <label>shelf starts with</label>
+        <span class="segwrap" id="cm-starts">
+          <button class="seg" data-i="1">1 camera</button>
+          <button class="seg" data-i="2">2 cameras</button>
+          <button class="seg active" data-i="3">3 cameras</button>
+        </span>
+      </div>
+      <button id="cm-one" class="primary">Play one run</button>
+      <button id="cm-ten">Play 10 runs</button>
+      <button id="cm-many">Play 1000 runs</button>
+      <button id="cm-again">Start over</button>
+    </div>
+    <ol class="cm-log" id="cm-path"></ol>
+    <canvas class="viz short" id="c-cm-hist" style="height:280px"></canvas>
+    <p class="status info" id="cm-out-status"></p>
+  </div>
 </section>
 
 <!-- ================= WIDGET 4 : ACCOUNTS RECEIVABLE ================= -->
 <section class="widget" id="accounts">
-  <h2>Paid or written off? <span class="chip">Slides 55–61</span></h2>
+  <h2>Follow 1000 accounts: how many are never paid? <span class="chip">Slides 58–60</span></h2>
   <p class="howto">
-    An account ages month by month: from each age it is either paid, or slides one month closer to
-    being written off as bad debt after month 3. <b>Send 1000 new accounts through</b> and compare with
-    the absorption probabilities.
+    Every month an open account is either paid or gets one month older; after three months unpaid it is
+    written off as bad debt. The matrix on the slide gives the chances. <b>Guess first:</b> out of 1000 new
+    accounts, how many end as bad debt? Then <b>let the months pass</b>.
   </p>
   <div class="controls">
-    <button id="ar-sim" class="primary">Simulate 1000 new accounts 🎲</button>
-    <button id="ar-theory">Show the absorption equations</button>
-    <span class="readout">collected: <b id="ar-paid">—</b></span>
-    <span class="readout">bad debt: <b id="ar-bad">—</b></span>
+    <span class="segwrap">
+      <button class="seg active" id="ar-new">Start: 1000 new accounts</button>
+      <button class="seg" id="ar-late">Start: 1000 accounts one month overdue</button>
+    </span>
+    <button id="ar-step" class="primary">Next month</button>
+    <span class="readout">month <b id="ar-month">0</b></span>
   </div>
-  <canvas class="viz short" id="c-ar" style="height:280px"></canvas>
+  <canvas class="viz short" id="c-ar" style="height:320px"></canvas>
   <p class="status info" id="ar-status"></p>
-  <div id="ar-work" style="font-size:0.92rem;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:pre-line"></div>
-  <div class="note">
-    An absorbing chain (slide 52): Paid and Bad absorb; the age states are transient. <details class="spoiler"><summary>spoiler — open after the class has answered</summary>Solving the
-    f-equations (slide 60) gives P(new account → bad) = 0.6 × 0.5 × 0.4 × 0.3 = 0.036. With $100 000 of
-    monthly sales, about 12 × $100 000 × 3.6% = $43 200 per year goes uncollected (slide 61).
-  </details></div>
 </section>
 
 <!-- ================= WIDGET 4 : FREEZCO WARRANTY ================= -->
 <section class="widget" id="freezco">
-  <h2>Design Freezco’s warranty <span class="chip">Slides 62–66</span></h2>
-  <p class="howto">
-    Fridges fail with 3% in year 1, 5% in year 2, 7% in year 3. Freezco replaces any failure inside the
-    warranty for $500 and sells 10 000 fridges a year. <b>Choose the warranty length</b> and read the bill.
+  <h2>Follow 10 000 fridges through the warranty <span class="chip">Slides 62–66</span></h2>
+  <p class="howto" id="fz-howto">
+    A fridge fails in its first year with 3%, in its second with 5%, in its third with 7%; Freezco replaces
+    every fridge that fails inside the warranty. <b>Guess first:</b> out of 10 000 fridges sold, how many will
+    Freezco replace? Then <b>let the years pass</b>.
   </p>
   <div class="controls">
-    <span class="segwrap">
-      <button class="seg" data-w="1">1-year warranty</button>
-      <button class="seg" data-w="2">2-year warranty</button>
+    <span class="segwrap" id="fz-cover">
       <button class="seg active" data-w="3">3-year warranty</button>
+      <button class="seg" data-w="2">2-year warranty</button>
     </span>
-    <span class="readout">fraction replaced: <b id="fz-frac">—</b></span>
-    <span class="readout">annual replacement cost: <b id="fz-cost">—</b></span>
-    <span class="readout">saving vs 3-year: <b id="fz-save">—</b></span>
+    <button id="fz-step" class="primary">Next year</button>
+    <span class="readout">year <b id="fz-year">0</b></span>
+    <span class="readout">replaced so far: <b id="fz-replaced">0</b></span>
+    <span class="readout" id="fz-bill-box">replacement bill: <b id="fz-bill">$0</b></span>
   </div>
-  <canvas class="viz short" id="c-fz" style="height:240px"></canvas>
+  <canvas class="viz short" id="c-fz" style="height:320px"></canvas>
   <p class="status info" id="fz-status"></p>
-  <div class="note">
-    The chain ages a fridge year by year with absorbing “replaced” exits (slide 63). <details class="spoiler"><summary>spoiler — open after the class has answered</summary>Fraction replaced
-    under 3 years: 0.03 + 0.97·0.05 + 0.97·0.95·0.07 ≈ 0.1430; under 2 years: 0.0785. Cutting the
-    warranty to 2 years saves 10 000 × (0.1430 − 0.0785) × $500 = $322 500 (slide 66) — before angry
-    customers are priced in.
-  </details></div>
 </section>
 
 <!-- ================= WIDGET 5 : HTH GAME ================= -->
@@ -305,429 +318,543 @@
 </footer>
 
 <script src="assets/viz.js"></script>
+<script src="assets/flow-boxes.js"></script>
 <script>
 const el = id => document.getElementById(id);
 const fmt = (v, d = 2) => Number(v).toFixed(d);
+// A lesson stop can open an activity in a named starting view (?mode=...): the
+// deck visits the camera store and Freezco twice, each time at the slide that asks the question.
+const START_MODE = new URLSearchParams(location.search).get('mode');
 
 /* ============================================================
-   WIDGET 1 — distribution settling (slides 3-15)
+   WIDGET 1 — which split stays the same tomorrow? (slides 8-9)
+   The slide's steady-state equation read as head counts: tomorrow's dry towns
+   are 80% of today's dry towns plus 60% of today's rainy ones. The student
+   looks for the split that comes back unchanged, then lets 15 days pass from
+   three different starts to see that the start stops mattering.
    ============================================================ */
 (() => {
-  const canvas = el('c-ss');
+  const canvas = el('c-ss'), runCanvas = el('c-ss-run');
+  const RUN_LENGTH = 15;
+  // WHY these totals and slider steps: every arrow then carries a whole number
+  // (0.2·5 = 1 and 0.6·5 = 3 towns; 0.1·10 = 1 and 0.2·10 = 2 shoppers).
   const CHAINS = {
     weather: {
-      names: ['Dry', 'Rain'], P: [[0.8, 0.2], [0.6, 0.4]],
-      note: 'Weather: π₀ = 0.8π₀ + 0.6π₁, π₀ + π₁ = 1 → π = (0.75, 0.25) (slide 9).',
+      total: 100, step: 5, start: 50, names: ['Dry', 'Rain'], who: 'towns', one: 'town',
+      when: ['today', 'tomorrow', 'in 2 days', 'in 15 days'], period: 'day', P: [[0.8, 0.2], [0.6, 0.4]],
+      howto: '100 towns all follow Centerville’s weather rules: a dry day stays dry with 0.8, a rainy day turns dry with 0.6. ' +
+        '<b>Choose how many towns are dry today.</b> The arrows show where they are tomorrow and the day after; the last column is 15 days later. Find the split that comes back unchanged.',
+      label: 'dry towns today', equation: 'π₀ = 0.8π₀ + 0.6π₁',
     },
     cola: {
-      names: ['Cola 1', 'Cola 2'], P: [[0.9, 0.1], [0.2, 0.8]],
-      note: 'Cola: π₁ = 0.9π₁ + 0.2π₂ → π = (2/3, 1/3) — cola 1 ends up with two-thirds of the market regardless of today’s shares (slide 14).',
+      total: 300, step: 10, start: 150, names: ['Cola 1', 'Cola 2'], who: 'shoppers', one: 'shopper',
+      when: ['this week', 'next week', 'in 2 weeks', 'in 15 weeks'], period: 'week', P: [[0.9, 0.1], [0.2, 0.8]],
+      howto: '300 shoppers buy one cola a week. Cola 1 keeps 90% of its buyers, Cola 2 keeps 80% of its buyers. ' +
+        '<b>Choose how many buy Cola 1 this week.</b> The arrows show what they buy next week and the week after; the last column is 15 weeks later. Find the split that comes back unchanged.',
+      label: 'Cola 1 buyers this week', equation: 'π₁ = 0.9π₁ + 0.2π₂',
     },
   };
-  let key = 'weather', q = [1, 0], n = 0;
-
-  const pi = () => {
-    const P = CHAINS[key].P;
-    const p01 = P[0][1], p10 = P[1][0];
-    const x = p10 / (p01 + p10);
-    return [x, 1 - x];
-  };
-
-  function buildStarts() {
-    const host = el('ss-starts');
-    host.innerHTML = '';
-    CHAINS[key].names.forEach((nm, i) => {
-      const b = document.createElement('button');
-      b.className = 'seg' + (i === 0 ? ' active' : '');
-      b.textContent = 'start: 100% ' + nm;
-      b.addEventListener('click', () => {
-        q = CHAINS[key].names.map((_, j) => j === i ? 1 : 0);
-        n = 0;
-        host.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
-        draw();
-      });
-      host.appendChild(b);
-    });
-  }
-
-  function step() {
-    const P = CHAINS[key].P;
-    q = [q[0] * P[0][0] + q[1] * P[1][0], q[0] * P[0][1] + q[1] * P[1][1]];
-    n++;
-  }
+  let key = 'weather';
+  const m = () => CHAINS[key];
+  const today = () => +el('ss-today').value;
+  const nextFirst = x => x * m().P[0][0] + (m().total - x) * m().P[1][0];
+  const whole = v => Math.round(v);
+  // first-state count on each period 0..RUN_LENGTH from a given start
+  const path = x0 => { const out = [x0]; for (let d = 0; d < RUN_LENGTH; d++) out.push(nextFirst(out[d])); return out; };
+  // The picture shows periods 0, 1, 2, "…" and RUN_LENGTH; the last column is
+  // the same number the blue line of the 15-period chart ends on.
+  const SHOWN = [0, 1, 2, RUN_LENGTH], COLUMN_X = [0.1, 0.35, 0.6, 0.9], ELLIPSIS_X = 0.75;
+  const ROW_Y = [0.3, 0.8];
+  const CROSS_LABEL_AT = 0.2;                // numbers on the crossing arrows sit near their start box, apart from each other
 
   function draw() {
-    const { ctx, w, h } = VIZ.setup(canvas);
-    const t = VIZ.theme();
-    ctx.clearRect(0, 0, w, h);
-    const m = CHAINS[key];
-    const st = pi();
-    const bw = 130, gap = 90;
-    const x0 = w / 2 - bw - gap / 2, base = h - 50, maxH = h - 100;
-    [0, 1].forEach(i => {
-      const bx = i === 0 ? x0 : x0 + bw + gap;
-      ctx.save();
-      ctx.fillStyle = t.region;
-      ctx.strokeStyle = t.s1;
-      ctx.lineWidth = 2;
-      const bh = q[i] * maxH;
-      ctx.fillRect(bx, base - bh, bw, bh);
-      ctx.strokeRect(bx, base - bh, bw, bh);
-      // steady-state dashes
-      ctx.strokeStyle = t.s2;
-      ctx.setLineDash([7, 5]);
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(bx - 16, base - st[i] * maxH);
-      ctx.lineTo(bx + bw + 16, base - st[i] * maxH);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = t.ink2;
-      ctx.font = '600 15px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(m.names[i], bx + bw / 2, base + 24);
-      ctx.fillText(fmt(q[i], 3), bx + bw / 2, base - bh - 10);
-      ctx.fillStyle = t.s2;
-      ctx.font = '600 13px system-ui, sans-serif';
-      ctx.fillText('π = ' + fmt(st[i], 3), bx + bw / 2, base - st[i] * maxH - 8);
-      ctx.restore();
+    const c = m(), x = today(), y = c.total - x, counts = path(x);
+    const found = Math.abs(nextFirst(x) - x) < 1e-6;
+    const boxes = [], shown = {}, arrows = [];
+    SHOWN.forEach((d, col) => {
+      const tone = found && col > 0 ? 'good' : undefined;
+      boxes.push({ id: 'a' + col, title: c.names[0], x: COLUMN_X[col], y: ROW_Y[0], tone },
+                 { id: 'b' + col, title: c.names[1], x: COLUMN_X[col], y: ROW_Y[1], tone });
+      shown['a' + col] = counts[d]; shown['b' + col] = c.total - counts[d];
     });
-    el('ss-n').textContent = n;
-    const gapv = Math.abs(q[0] - st[0]);
-    const s = el('ss-status');
-    s.className = gapv < 0.002 ? 'status ok' : 'status info';
-    s.textContent = gapv < 0.002 ? 'Settled: the distribution is (numerically) AT the steady state — further steps change nothing.'
-      : 'Distance to steady state: ' + fmt(gapv, 4) + '. Each step multiplies the gap by roughly |0.8 − 0.6| … keep stepping.';
-  }
-
-  el('ss-weather').addEventListener('click', () => { key = 'weather'; q = [1, 0]; n = 0; el('ss-weather').classList.add('active'); el('ss-cola').classList.remove('active'); el('ss-note').textContent = CHAINS.weather.note; buildStarts(); draw(); });
-  el('ss-cola').addEventListener('click', () => { key = 'cola'; q = [1, 0]; n = 0; el('ss-cola').classList.add('active'); el('ss-weather').classList.remove('active'); el('ss-note').textContent = CHAINS.cola.note; buildStarts(); draw(); });
-  el('ss-step').addEventListener('click', () => { step(); draw(); });
-  el('ss-run').addEventListener('click', () => { for (let k = 0; k < 10; k++) step(); draw(); });
-  buildStarts();
-  VIZ.register(canvas, draw);
-})();
-
-/* ============================================================
-   WIDGET 2 — insurance long-run premium (slides 24-27)
-   ============================================================ */
-(() => {
-  const canvas = el('c-pm');
-  const NAMES = ['NN', 'NY', 'YN', 'YY'];
-  const PREM = [250, 400, 400, 800];
-
-  function solve(pn, py) {
-    const P = [
-      [1 - pn, pn, 0, 0],
-      [0, 0, 1 - py, py],
-      [1 - pn, pn, 0, 0],
-      [0, 0, 1 - py, py],
-    ];
-    let q = [0.25, 0.25, 0.25, 0.25];
-    for (let k = 0; k < 400; k++) {
-      q = [0, 1, 2, 3].map(j => q.reduce((s, v, i) => s + v * P[i][j], 0));
-    }
-    return q;
-  }
-
-  function draw() {
-    const pn = +el('pm-pn').value, py = +el('pm-py').value;
-    el('pm-pnv').textContent = Math.round(pn * 100);
-    el('pm-pyv').textContent = Math.round(py * 100);
-    const piv = solve(pn, py);
-    const avg = piv.reduce((s, v, i) => s + v * PREM[i], 0);
-    el('pm-avg').textContent = '$' + fmt(avg, 2);
-
-    const { ctx, w, h } = VIZ.setup(canvas);
-    const t = VIZ.theme();
-    ctx.clearRect(0, 0, w, h);
-    const bw = Math.min(120, (w - 160) / 4 - 20);
-    const x0 = (w - 4 * (bw + 20)) / 2 + 10, base = h - 50, maxH = h - 100;
-    piv.forEach((v, i) => {
-      const bx = x0 + i * (bw + 20);
-      ctx.save();
-      ctx.fillStyle = t.region;
-      ctx.strokeStyle = t.s1;
-      ctx.lineWidth = 2;
-      const bh = Math.max(2, v * maxH);
-      ctx.fillRect(bx, base - bh, bw, bh);
-      ctx.strokeRect(bx, base - bh, bw, bh);
-      ctx.fillStyle = t.ink2;
-      ctx.font = '600 14px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(NAMES[i] + ' · $' + PREM[i], bx + bw / 2, base + 22);
-      ctx.fillText('π = ' + fmt(v, 4), bx + bw / 2, base - bh - 8);
-      ctx.restore();
+    [0, 1].forEach(col => {                    // one step each: today -> tomorrow -> in 2 periods
+      const first = counts[col], second = c.total - first, a = 'a' + col, b = 'b' + col, a2 = 'a' + (col + 1), b2 = 'b' + (col + 1);
+      arrows.push({ from: a, to: a2, n: first * c.P[0][0] }, { from: b, to: b2, n: second * c.P[1][1], liftSide: 1 },
+                  { from: a, to: b2, n: first * c.P[0][1], at: CROSS_LABEL_AT }, { from: b, to: a2, n: second * c.P[1][0], at: CROSS_LABEL_AT });
     });
-
-    const st = el('pm-status');
-    st.className = 'status info';
-    st.textContent = Math.abs(pn - 0.03) < 1e-9 && Math.abs(py - 0.10) < 1e-9
-      ? 'The slides’ numbers: nearly 94% of customer-years sit in NN — the $800 premium is almost never charged, and the average lands around $' + fmt(avg, 0) + '.'
-      : 'Riskier drivers shift mass to the right-hand states and the average premium climbs. Note π(NY) = π(YN) always — every accident year is followed by exactly one “Y-then” year.';
+    FLOW.draw(canvas, {
+      unit: c.who, boxes, counts: shown, arrows, maxShare: 0.15,
+      labels: SHOWN.map((_, col) => ({ text: c.when[col], x: COLUMN_X[col], y: 0.07 }))
+        .concat(ROW_Y.map(rowY => ({ text: '· · ·', x: ELLIPSIS_X, y: rowY }))),
+    });
+    el('ss-todayv').textContent = x + ' of ' + c.total;
+    const leave = whole(x * c.P[0][1]), arrive = whole(y * c.P[1][0]), st = el('ss-status');
+    st.className = found ? 'status ok' : 'status info';
+    st.textContent = found
+      ? 'Found it: ' + x + ' and ' + y + '. ' + leave + ' ' + c.who + ' leave ' + c.names[0] + ' and ' + arrive +
+        ' arrive, so the split comes back. The ' + c.who + ' still move every ' + c.period + '; only the counts stay the same. ' +
+        'As shares this is π = (' + fmt(x / c.total, 3) + ', ' + fmt(y / c.total, 3) + '), and the rule you used is the slide’s equation ' + c.equation + '.'
+      : c.names[0] + ' ' + c.when[1] + ': ' + whole(nextFirst(x)) + '. ' + leave + ' ' + c.who + ' leave it and ' + arrive +
+        ' arrive, so it ' + (arrive > leave ? 'grows' : 'shrinks') + ' by ' + Math.abs(arrive - leave) + '. This split does not stay.';
   }
 
-  el('pm-pn').addEventListener('input', draw);
-  el('pm-py').addEventListener('input', draw);
-  VIZ.register(canvas, draw);
-})();
+  // RUN_LENGTH periods from the chosen split, next to the two extreme starts.
+  function drawRun() {
+    const c = m();
+    const p = VIZ.plot(runCanvas, { x0: 0, x1: RUN_LENGTH, y0: 0, y1: c.total, padL: 52, padB: 52, padT: 34, padR: 30 });
+    const t = VIZ.theme();
+    VIZ.axes(p, t, { xticks: [0, 1, 2, 5, 10, 15], yticks: [0, c.total / 2, c.total], xlabel: c.period + 's from now', ylabel: c.names[0] + ' ' + c.who });
+    [[c.total, t.muted, 1.5], [0, t.muted, 1.5], [today(), t.s1, 3]].forEach(([x0, color, width]) => {
+      const pts = path(x0);
+      p.ctx.save(); p.ctx.strokeStyle = color; p.ctx.lineWidth = width;
+      p.ctx.beginPath(); pts.forEach((v, d) => d ? p.ctx.lineTo(p.X(d), p.Y(v)) : p.ctx.moveTo(p.X(d), p.Y(v))); p.ctx.stroke();
+      p.ctx.restore();
+    });
+    // the four columns of the picture above, as dots on the blue line with their counts
+    const blue = path(today());
+    p.ctx.save(); p.ctx.font = VIZ.font(13, true); p.ctx.textAlign = 'center'; p.ctx.textBaseline = 'bottom';
+    SHOWN.forEach(d => {
+      p.ctx.fillStyle = t.s1; p.ctx.beginPath(); p.ctx.arc(p.X(d), p.Y(blue[d]), 5, 0, 2 * Math.PI); p.ctx.fill();
+      p.ctx.fillStyle = t.ink; p.ctx.fillText(String(whole(blue[d])), p.X(d), p.Y(blue[d]) - 8);
+    });
+    p.ctx.restore();
+    el('ss-run-status').textContent = 'Blue: starting from your split; the dots are the four columns of the picture above. ' +
+      'Grey: starting with every ' + c.one + ' in ' + c.names[0] + ', or every ' + c.one + ' in ' + c.names[1] + '. After ' + RUN_LENGTH + ' ' +
+      c.period + 's all three are at about ' + whole(blue[RUN_LENGTH]) + ' ' + c.names[0] + ' ' + c.who + ': where you start stops mattering.';
+  }
 
-/* ============================================================
-   WIDGET 3 — accounts receivable (slides 55-61)
-   New: paid 0.4 / age 0.6 · 1mo: 0.5/0.5 · 2mo: 0.6/0.4 · 3mo: paid 0.7 / bad 0.3
-   ============================================================ */
-(() => {
-  const canvas = el('c-ar');
-  const PAY = [0.4, 0.5, 0.6, 0.7];
-  const LABEL = ['new', '1 month', '2 months', '3 months'];
-  let counts = null; // {paidAt: [..4], bad: n}
-
-  function simulate() {
-    counts = { alive: [1000, 0, 0, 0], paid: 0, bad: 0, perStage: [0, 0, 0, 0] };
-    let alive = 1000;
-    const stage = [1000];
-    for (let s = 0; s < 4; s++) {
-      let paid = 0;
-      for (let k = 0; k < alive; k++) if (Math.random() < PAY[s]) paid++;
-      counts.perStage[s] = alive;
-      counts.paid += paid;
-      alive -= paid;
-      stage.push(alive);
-    }
-    counts.bad = alive;
+  function choose(k) {
+    key = k;
+    const c = m(), s = el('ss-today');
+    el('ss-weather').classList.toggle('active', k === 'weather');
+    el('ss-cola').classList.toggle('active', k === 'cola');
+    el('ss-howto').innerHTML = c.howto;
+    el('ss-today-label').textContent = c.label;
+    s.min = 0; s.max = c.total; s.step = c.step; s.value = c.start;
+    el('ss-run').textContent = 'Let ' + RUN_LENGTH + ' ' + c.period + 's pass';
+    runBox.hidden = true;
     draw();
-    el('ar-paid').textContent = counts.paid + ' (' + fmt(counts.paid / 10, 1) + '%)';
-    el('ar-bad').textContent = counts.bad + ' (' + fmt(counts.bad / 10, 1) + '%)';
-    const st = el('ar-status');
-    st.className = 'status info';
-    st.textContent = 'Theory: 96.4% collected, 3.6% bad. Your simulated batch: ' + fmt(counts.paid / 10, 1) + '% / ' + fmt(counts.bad / 10, 1) + '%.';
   }
-
-  function draw() {
-    const { ctx, w, h } = VIZ.setup(canvas);
-    const t = VIZ.theme();
-    ctx.clearRect(0, 0, w, h);
-    const data = counts ? counts.perStage : [1000, 600, 300, 120];
-    const badN = counts ? counts.bad : 36;
-    const bw = Math.min(130, (w - 200) / 5 - 16);
-    const x0 = 40, base = h - 46, maxH = h - 92;
-    data.forEach((v, i) => {
-      const bx = x0 + i * (bw + 26);
-      ctx.save();
-      ctx.fillStyle = t.region;
-      ctx.strokeStyle = t.s1;
-      ctx.lineWidth = 2;
-      const bh = Math.max(2, v / 1000 * maxH);
-      ctx.fillRect(bx, base - bh, bw, bh);
-      ctx.strokeRect(bx, base - bh, bw, bh);
-      ctx.fillStyle = t.ink2;
-      ctx.font = '600 13px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(LABEL[i], bx + bw / 2, base + 20);
-      ctx.fillText(String(v), bx + bw / 2, base - bh - 8);
-      ctx.restore();
-    });
-    // bad debt bar
-    const bx = x0 + 4 * (bw + 26);
-    ctx.save();
-    ctx.fillStyle = t.bad;
-    ctx.globalAlpha = 0.35;
-    const bh = Math.max(2, badN / 1000 * maxH);
-    ctx.fillRect(bx, base - bh, bw, bh);
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = t.bad;
-    ctx.strokeRect(bx, base - bh, bw, bh);
-    ctx.fillStyle = t.bad;
-    ctx.font = '700 13px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('BAD DEBT', bx + bw / 2, base + 20);
-    ctx.fillText(String(badN), bx + bw / 2, base - bh - 8);
-    ctx.restore();
-    ctx.save();
-    ctx.fillStyle = t.ink2;
-    ctx.font = '13px system-ui, sans-serif';
-    ctx.fillText(counts ? 'accounts still unpaid entering each age (simulated)' : 'accounts still unpaid entering each age (expected values)', 40, 18);
-    ctx.restore();
-  }
-
-  el('ar-sim').addEventListener('click', simulate);
-  el('ar-theory').addEventListener('click', () => {
-    el('ar-work').textContent =
-      'Absorption into Bad (slide 60), working backwards:\n' +
-      'f(3 months → bad) = 0.3\n' +
-      'f(2 months → bad) = 0.4 × 0.3 = 0.12\n' +
-      'f(1 month  → bad) = 0.5 × 0.12 = 0.06\n' +
-      'f(new      → bad) = 0.6 × 0.06 = 0.036  →  96.4% of new accounts are eventually collected.\n' +
-      'Yearly write-off at $100 000 sales/month: 12 × 100 000 × 0.036 = $43 200 (slide 61).';
-  });
+  const runBox = el('ss-run-box');
+  el('ss-weather').addEventListener('click', () => choose('weather'));
+  el('ss-cola').addEventListener('click', () => choose('cola'));
+  el('ss-today').addEventListener('input', () => { draw(); if (!runBox.hidden) drawRun(); });
+  el('ss-run').addEventListener('click', () => { runBox.hidden = false; drawRun(); });
+  choose('weather');
   VIZ.register(canvas, draw);
+  VIZ.register(runCanvas, () => { if (!runBox.hidden) drawRun(); });
+})();
+
+/* ============================================================
+   WIDGET 2 — follow 1000 insurance customers (slides 24-26)
+   State = (year before, last year). The arrows carry how many customers
+   made each move this year; staying in NN or YY needs no arrow.
+   ============================================================ */
+(() => {
+  const CUSTOMERS = 1000, YEARS_PER_RUN = 5;
+  const PREMIUM = [250, 400, 400, 800];             // NN, NY, YN, YY
+  const P = [[0.97, 0.03, 0, 0], [0, 0, 0.9, 0.1], [0.97, 0.03, 0, 0], [0, 0, 0.9, 0.1]];
+  const START = { clean: [CUSTOMERS, 0, 0, 0], risky: [0, 0, 0, CUSTOMERS] };
+  const perCustomer = counts => counts.reduce((s, c, i) => s + c * PREMIUM[i], 0) / CUSTOMERS;
+  const whole = v => Math.round(v);
+
+  function report(v) {
+    el('pm-year').textContent = v.step;
+    el('pm-avg').textContent = '$' + fmt(perCustomer(v.counts), 2);
+    const st = el('pm-status'), [nn, ny, yn, yy] = v.counts.map(whole);
+    st.className = v.settled ? 'status ok' : 'status info';
+    st.textContent = v.step === 0
+      ? 'Year 0: every customer pays $' + (v.counts[0] ? PREMIUM[0] : PREMIUM[3]) + '. Press "Next year" to see who moves.'
+      : v.settled
+        ? 'The counts no longer change: about ' + nn + ' NN, ' + ny + ' NY, ' + yn + ' YN and ' + yy + ' YY customers. ' +
+          'Customers still move every year, but as many enter each box as leave it. The company collects $' + fmt(perCustomer(v.counts), 1) +
+          ' per customer a year: only about ' + yy + ' customers in 1000 pay the $800 premium.'
+        : 'Year ' + v.step + ': ' + nn + ' NN, ' + ny + ' NY, ' + yn + ' YN, ' + yy + ' YY. The numbers on the arrows are the customers who moved this year. Keep going until the counts stop changing.';
+  }
+
+  const group = FLOW.follow({
+    canvas: el('c-pm'), P, start: START.clean, unit: 'customers', boxW: 170, maxShare: 0.3, onChange: report,
+    boxes: [
+      { id: 'NN', title: 'NN', detail: 'no accident · $250', x: 0.2, y: 0.24 },
+      { id: 'NY', title: 'NY', detail: 'last year only · $400', x: 0.8, y: 0.24 },
+      { id: 'YN', title: 'YN', detail: 'year before only · $400', x: 0.2, y: 0.78 },
+      { id: 'YY', title: 'YY', detail: 'both years · $800', x: 0.8, y: 0.78 },
+    ],
+    routes: [
+      { from: 0, to: 1 }, { from: 1, to: 3 }, { from: 3, to: 2 }, { from: 2, to: 0 },
+      { from: 1, to: 2, bend: 0.1, at: 0.4 }, { from: 2, to: 1, bend: 0.1, at: 0.4 },
+    ],
+  });
+
+  function begin(which) {
+    el('pm-clean').classList.toggle('active', which === 'clean');
+    el('pm-risky').classList.toggle('active', which === 'risky');
+    group.reset(START[which]);
+  }
+  el('pm-clean').addEventListener('click', () => begin('clean'));
+  el('pm-risky').addEventListener('click', () => begin('risky'));
+  el('pm-step').addEventListener('click', () => group.step());
+  el('pm-run').addEventListener('click', () => { for (let y = 0; y < YEARS_PER_RUN; y++) group.step(); });
+})();
+
+/* ============================================================
+   WIDGET 3 — follow 1000 accounts until each is paid or written off (slides 58-60)
+   States 0 New, 1-3 months overdue, 4 Paid, 5 Bad debt (the slide's matrix).
+   ============================================================ */
+(() => {
+  const ACCOUNTS = 1000;
+  const PAID = 4, BAD = 5, NAMES = ['new', 'one month overdue'];
+  const P = [
+    [0, 0.6, 0, 0, 0.4, 0], [0, 0, 0.5, 0, 0.5, 0], [0, 0, 0, 0.4, 0.6, 0],
+    [0, 0, 0, 0, 0.7, 0.3], [0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 1],
+  ];
+  // the chances of NOT being paid along the only road to Bad debt, from each start
+  const ROAD = { 0: '0.6 × 0.5 × 0.4 × 0.3', 1: '0.5 × 0.4 × 0.3' };
+  let startAge = 0;
+  const startCounts = age => P.map((_, i) => i === age ? ACCOUNTS : 0);
+  const whole = v => Math.round(v);
+
+  function report(v) {
+    el('ar-month').textContent = v.step;
+    const open = v.counts.slice(0, PAID).reduce((a, b) => a + b, 0);
+    const paid = whole(v.counts[PAID]), bad = whole(v.counts[BAD]), st = el('ar-status');
+    st.className = open < 0.5 ? 'status ok' : 'status info';
+    st.textContent = v.step === 0
+      ? ACCOUNTS + ' accounts, all ' + NAMES[startAge] + '. Guess how many end as bad debt, then press "Next month".'
+      : open >= 0.5
+        ? 'Month ' + v.step + ': ' + paid + ' paid so far, ' + bad + ' bad debt, ' + whole(open) + ' still open. The numbers on the arrows moved this month.'
+        : 'Every account is closed: ' + paid + ' paid and ' + bad + ' bad debt. Only one road leads to Bad debt: not paid at any age, then written off. ' +
+          ACCOUNTS + ' × ' + ROAD[startAge] + ' = ' + bad + ', so the probability of ending as bad debt is ' + fmt(bad / ACCOUNTS, 3) + '.';
+    el('ar-step').disabled = open < 0.5;
+  }
+
+  const group = FLOW.follow({
+    canvas: el('c-ar'), P, start: startCounts(0), boxW: 130, boxH: 62, maxShare: 0.17, onChange: report,
+    boxes: [
+      { id: 'new', title: 'New', x: 0.1, y: 0.25 },
+      { id: 'm1', title: '1 month', detail: 'overdue', x: 0.3, y: 0.25 },
+      { id: 'm2', title: '2 months', detail: 'overdue', x: 0.5, y: 0.25 },
+      { id: 'm3', title: '3 months', detail: 'overdue', x: 0.7, y: 0.25 },
+      { id: 'paid', title: 'Paid', x: 0.4, y: 0.8, tone: 'good' },
+      { id: 'bad', title: 'Bad debt', x: 0.9, y: 0.25, tone: 'bad' },
+    ],
+    routes: [
+      { from: 0, to: 1 }, { from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, to: 5 },
+      { from: 0, to: 4, at: 0.45 }, { from: 1, to: 4, at: 0.45 }, { from: 2, to: 4, at: 0.45 }, { from: 3, to: 4, at: 0.45 },
+    ],
+  });
+
+  function begin(age) {
+    startAge = age;
+    el('ar-new').classList.toggle('active', age === 0);
+    el('ar-late').classList.toggle('active', age === 1);
+    group.reset(startCounts(age));
+  }
+  el('ar-new').addEventListener('click', () => begin(0));
+  el('ar-late').addEventListener('click', () => begin(1));
+  el('ar-step').addEventListener('click', () => group.step());
 })();
 
 
 /* ============================================================
-   WIDGET 3 — camera store (slides 28-33, 37-47)
-   Demand ~ Poisson(1); order up to 3 whenever the week ends empty.
+   WIDGET 3b — run the camera store (slides 28-33 and 46-47)
+   The slide's week: X = cameras at the end of a week. If X = 0 the store orders
+   3 ($10 + $25·3) and the next week starts with 3; otherwise it starts with X.
+   Every customer who finds the shelf empty costs $50. A week's cost is filed
+   under the stock at the end of the week before, exactly like the slide's k(i).
+   Two parts, which the deck opens separately (?mode=cost after the cost rule
+   on slide 32, ?mode=stockout at slide 46's question); the weekly page shows
+   a switch between them.
    ============================================================ */
 (() => {
-  // Poisson(1) pmf
-  const FACT = [1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880, 3628800, 39916800, 479001600];
-  const pois = k => k < FACT.length ? Math.exp(-1) / FACT[k] : 0;
-  const pge = k => 1 - [...Array(k).keys()].reduce((s, i) => s + pois(i), 0);
+  const ORDER_UP_TO = 3, ORDER_FIXED = 10, PER_CAMERA = 25, SHORTAGE = 50;
+  const SHELF_AT_START = 3;                          // the slide's X0 = 3
+  const WEEKS_PER_YEAR = 52, LONG_RUN_YEARS = 1000, LOG_LINES = 6;
+  const RUNS_PER_CLICK = 1000, LAST_BAR = 12;        // runs of 12 weeks or more share the last bar
+  const STATES = [0, 1, 2, 3];
+  const money = v => '$' + fmt(v, 2);
 
-  // transition matrix over states 0..3 (stock at week end)
-  const rowFrom = s => { // s = stock at week start (3 if reordered)
-    const r = [0, 0, 0, 0];
-    for (let d = 0; d < s; d++) r[s - d] += pois(d);
-    r[0] = pge(s);
-    return r;
-  };
-  const P = [rowFrom(3), rowFrom(1), rowFrom(2), rowFrom(3)];
-
-  // steady state by power iteration
-  let piv = [0.25, 0.25, 0.25, 0.25];
-  for (let k = 0; k < 500; k++) piv = [0, 1, 2, 3].map(j => piv.reduce((s, v, i) => s + v * P[i][j], 0));
-
-  // expected shortage cost 50*E[max(D - s, 0)] given week starts with s
-  const shortage = s => 50 * [...Array(13).keys()].reduce((sum, d) => sum + Math.max(0, d - s) * pois(d), 0);
-  const k0 = 10 + 25 * 3 + shortage(3);
-  const kc = [k0, shortage(1), shortage(2), shortage(3)];
-  const avgCost = piv.reduce((s, v, i) => s + v * kc[i], 0);
-
-  // mean first passage times to 0: mu_i = 1 + sum_{j>0} p_ij mu_j (solve 3x3)
-  function solveMu() {
-    // unknowns mu1, mu2, mu3
-    let mu = [0, 2, 3, 4];
-    for (let it = 0; it < 500; it++) {
-      const nx = [0, 0, 0, 0];
-      for (let i = 1; i <= 3; i++) {
-        nx[i] = 1 + P[i][1] * mu[1] + P[i][2] * mu[2] + P[i][3] * mu[3];
-      }
-      mu = nx;
-    }
-    return mu;
+  // Poisson demand with mean 1 (Knuth: multiply uniforms until below e^-1)
+  function demandThisWeek() {
+    const limit = Math.exp(-1);
+    let customers = 0, product = Math.random();
+    while (product > limit) { customers++; product *= Math.random(); }
+    return customers;
   }
-  const MU = solveMu();
-  let start = 3;
 
-  function render() {
-    el('cm-cost').textContent = '$' + fmt(avgCost, 2);
-    el('cm-matrix').innerHTML =
-      '<thead><tr><th>P</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody>' +
-      P.map((row, i) => '<tr><td>' + i + '</td>' + row.map(v => '<td>' + fmt(v, 3) + '</td>').join('') + '</tr>').join('') +
+  function playWeek(endOfLastWeek) {
+    const order = endOfLastWeek === 0 ? ORDER_UP_TO : 0;
+    const onShelf = endOfLastWeek + order, customers = demandThisWeek();
+    const sold = Math.min(customers, onShelf), turnedAway = customers - sold;
+    const orderCost = order ? ORDER_FIXED + PER_CAMERA * order : 0;
+    return { endOfLastWeek, order, onShelf, customers, sold, turnedAway, orderCost,
+             cost: orderCost + SHORTAGE * turnedAway, end: onShelf - sold };
+  }
+
+  /* ---------- part 1: what does a week cost? ---------- */
+  let shelf, weeks, totalCost, totalOrderCost, byState, log;
+  function restart() {
+    shelf = SHELF_AT_START; weeks = 0; totalCost = 0; totalOrderCost = 0; log = [];
+    byState = STATES.map(() => ({ weeks: 0, cost: 0 }));
+    showCost();
+  }
+  function runWeeks(n) {
+    for (let i = 0; i < n; i++) {
+      const wk = playWeek(shelf);
+      weeks++; totalCost += wk.cost; totalOrderCost += wk.orderCost;
+      byState[wk.endOfLastWeek].weeks++; byState[wk.endOfLastWeek].cost += wk.cost;
+      shelf = wk.end;
+      log.push({ no: weeks, ...wk });
+    }
+    log = log.slice(-LOG_LINES);
+    showCost();
+  }
+  const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+  function logLine(wk) {
+    const order = wk.order ? 'shelf was empty, so 3 arrive ($' + wk.orderCost + ')' : 'no order';
+    const away = wk.turnedAway ? ', ' + wk.turnedAway + ' turned away ($' + SHORTAGE * wk.turnedAway + ')' : '';
+    return '<b>Week ' + wk.no + '</b>: starts with ' + wk.onShelf + ' (' + order + '). ' +
+      plural(wk.customers, 'customer') + ', ' + wk.sold + ' sold' + away + '. Cost $' + wk.cost + '. Ends with ' + wk.end + '.';
+  }
+  function showCost() {
+    const avg = weeks ? totalCost / weeks : 0;
+    el('cm-weeks').textContent = FLOW.spaced(weeks);
+    el('cm-avg').textContent = weeks ? money(avg) : '—';
+    el('cm-log').innerHTML = weeks <= WEEKS_PER_YEAR ? log.map(wk => '<li>' + logLine(wk) + '</li>').join('') : '';
+    const share = s => weeks ? byState[s].weeks / weeks : 0;
+    const avgOf = s => byState[s].weeks ? byState[s].cost / byState[s].weeks : null;
+    const cell = v => '<td>' + v + '</td>';
+    const row = (head, f, total) => '<tr><th>' + head + '</th>' + STATES.map(s => cell(f(s))).join('') + cell(total) + '</tr>';
+    el('cm-table').innerHTML =
+      '<thead><tr><th>Cameras at the end of the week before</th>' + STATES.map(s => '<th>' + s + '</th>').join('') + '<th>All weeks</th></tr></thead><tbody>' +
+      row('Weeks', s => FLOW.spaced(byState[s].weeks), FLOW.spaced(weeks)) +
+      row('Share of weeks', s => weeks ? fmt(share(s), 3) : '—', weeks ? '1' : '—') +
+      row('Average cost of these weeks', s => avgOf(s) === null ? '—' : money(avgOf(s)), weeks ? money(avg) : '—') +
+      row('Share × average cost', s => avgOf(s) === null ? '—' : money(share(s) * avgOf(s)), weeks ? money(avg) : '—') +
       '</tbody>';
-    el('cm-pi').innerHTML =
-      '<thead><tr><th></th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody>' +
-      '<tr><td>π</td>' + piv.map(v => '<td>' + fmt(v, 3) + '</td>').join('') + '</tr>' +
-      '<tr><td>k(i) $</td>' + kc.map(v => '<td>' + fmt(v, 1) + '</td>').join('') + '</tr></tbody>';
-    el('cm-mu').textContent = fmt(MU[start], 2) + ' weeks';
-    el('cm-work').textContent =
-      'First passage equations to state 0 (slide 43):\n' +
-      [1, 2, 3].map(i =>
-        'μ' + i + '₀ = 1 + ' + [1, 2, 3].map(j => fmt(P[i][j], 3) + '·μ' + j + '₀').join(' + ') + ' = ' + fmt(MU[i], 2)
-      ).join('\n') +
-      '\n(rows 0 and 3 coincide: an empty week reorders up to 3.)';
+    const st = el('cm-cost-status');
+    st.className = weeks >= WEEKS_PER_YEAR * 10 ? 'status ok' : 'status info';
+    if (!weeks) { st.textContent = 'The shelf starts with 3 cameras. Make your guess, then run the store.'; return; }
+    if (weeks < WEEKS_PER_YEAR * 10) {
+      st.textContent = 'After ' + plural(weeks, 'week') + ' the store has paid $' + FLOW.spaced(totalCost) + ', ' + money(avg) +
+        ' a week. A few weeks give a rough answer; run many years and watch the average settle.';
+      return;
+    }
+    st.textContent = 'After ' + FLOW.spaced(weeks) + ' weeks the store pays ' + money(avg) + ' a week. ' +
+      'The last row adds up to that average: each column is the share of weeks times what such a week costs. ' +
+      'The shares are the steady-state probabilities π, and the average costs are the k(i) the next slides compute. ' +
+      'Notice where the money goes: ' + money(totalOrderCost / weeks) + ' a week is ordering and only ' +
+      money((totalCost - totalOrderCost) / weeks) + ' is customers turned away.';
   }
 
-  document.querySelectorAll('#cm-starts button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      start = +btn.dataset.i;
-      document.querySelectorAll('#cm-starts button').forEach(b => b.classList.toggle('active', b === btn));
-      render();
-    });
-  });
-
-  el('cm-sim').addEventListener('click', () => {
-    const sample = () => {
-      let s = start, weeks = 0, guard = 0;
-      while (guard++ < 500) {
-        // demand this week
-        let u = Math.random(), acc = 0, d = 0;
-        while (true) { acc += pois(d); if (u <= acc || d > 11) break; d++; }
-        s = Math.max(0, s - d);
-        weeks++;
-        if (s === 0) return weeks;
+  /* ---------- part 2: when do we run out? ---------- */
+  // A run: the shelf starts with firstStock cameras, nothing is ordered, and it
+  // ends with the first week that leaves the shelf empty. The chart counts runs
+  // by their length; while there are few runs each run is drawn as its own square.
+  const SQUARES_UP_TO = 40, FEW_RUNS = 10;
+  let firstStock = SHELF_AT_START, runs, lastRun;
+  function oneRun(stock) {
+    const weeks = [];
+    while (stock > 0) {
+      const customers = demandThisWeek(), sold = Math.min(customers, stock);
+      weeks.push({ start: stock, customers, sold, end: stock - sold });
+      stock -= sold;
+    }
+    return weeks;
+  }
+  function restartRuns() { runs = []; lastRun = null; showRuns(); }
+  function play(n) {
+    for (let i = 0; i < n; i++) { lastRun = oneRun(firstStock); runs.push(lastRun.length); }
+    showRuns();
+  }
+  function runLine(wk, i) {
+    const what = wk.customers === 0 ? 'no customer came'
+      : wk.customers <= wk.start ? plural(wk.customers, 'customer') + ' bought ' + (wk.customers === 1 ? 'one' : 'one each')
+      : plural(wk.customers, 'customer') + ' came, only ' + wk.sold + ' could buy';
+    return '<b>Week ' + (i + 1) + '</b>: ' + plural(wk.start, 'camera') + ' on the shelf, ' + what + '. ' +
+      (wk.end ? wk.end + ' left.' : '<b>Shelf empty.</b>');
+  }
+  const niceTop = m => { const step = m <= 10 ? 2 : m <= 50 ? 10 : m <= 200 ? 50 : 100; return Math.max(4, Math.ceil(m / step) * step); };
+  function drawHistogram() {
+    const canvas = el('c-cm-hist');
+    if (!canvas.clientWidth) return;
+    const counts = Array(LAST_BAR + 1).fill(0);
+    runs.forEach(r => counts[Math.min(r, LAST_BAR)]++);
+    const top = niceTop(Math.max(...counts));
+    // WHY padT 54: the tallest column's count sits just above the plot, and the
+    // average label goes in its own band above that, so the two never overlap.
+    const p = VIZ.plot(canvas, { x0: 0.5, x1: LAST_BAR + 0.5, y0: 0, y1: top, padL: 46, padB: 50, padT: 54 });
+    const t = VIZ.theme();
+    VIZ.axes(p, t, { yticks: [0, top / 2, top], xAxisAt: 0.5, xlabel: 'weeks until the shelf is empty', ylabel: 'number of runs' });
+    const { ctx, X, Y } = p, half = (X(1) - X(0)) * 0.36, squares = runs.length <= SQUARES_UP_TO;
+    const lastLength = lastRun ? Math.min(lastRun.length, LAST_BAR) : null;
+    ctx.save();
+    for (let wk = 1; wk <= LAST_BAR; wk++) {
+      if (squares) {                     // one square per run; the newest run is the top square of its column
+        for (let k = 0; k < counts[wk]; k++) {
+          const sq = [X(wk) - half, Y(k + 1) + 1.5, 2 * half, Y(k) - Y(k + 1) - 3];
+          ctx.fillStyle = t.s1; ctx.fillRect(...sq);
+          if (wk === lastLength && k === counts[wk] - 1) { ctx.strokeStyle = t.ink; ctx.lineWidth = 3; ctx.strokeRect(...sq); }
+        }
+      } else if (counts[wk]) {
+        ctx.fillStyle = t.s1;
+        ctx.fillRect(X(wk) - half, Y(counts[wk]), 2 * half, Y(0) - Y(counts[wk]));
       }
-      return weeks;
-    };
-    let tot = 0;
-    for (let r = 0; r < 1000; r++) tot += sample();
-    el('cm-simv').textContent = fmt(tot / 1000, 2) + ' weeks';
-    const st = el('cm-status');
-    st.className = 'status ok';
-    st.textContent = '1000 simulated runs from stock ' + start + ' averaged ' + fmt(tot / 1000, 2) + ' weeks to the first empty shelf — the equations said ' + fmt(MU[start], 2) + '.';
-  });
+      ctx.font = VIZ.font(13);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = t.muted;
+      ctx.fillText(wk === LAST_BAR ? LAST_BAR + '+' : String(wk), X(wk), Y(0) + 6);
+      if (counts[wk]) {
+        ctx.font = VIZ.font(13, true); ctx.textBaseline = 'bottom'; ctx.fillStyle = t.ink;
+        ctx.fillText(String(counts[wk]), X(wk), Y(counts[wk]) - 3);
+      }
+    }
+    if (runs.length >= FEW_RUNS) {
+      const avg = runs.reduce((a, b) => a + b, 0) / runs.length;
+      ctx.strokeStyle = t.ink; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(X(avg), Y(0)); ctx.lineTo(X(avg), Y(top) - 30); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = t.ink; ctx.font = VIZ.font(13, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('average ' + fmt(avg, 2) + ' weeks', X(avg) + 6, Y(top) - 32);
+    }
+    ctx.restore();
+  }
+  function showRuns() {
+    const n = runs.length, avg = n ? runs.reduce((a, b) => a + b, 0) / n : 0;
+    el('cm-path').innerHTML = lastRun
+      ? lastRun.map((wk, i) => '<li>' + runLine(wk, i) + '</li>').join('') +
+        '<li>' + (n === 1 ? 'This run' : n <= SQUARES_UP_TO ? 'The last run (the outlined square)' : 'The last run') + ' took <b>' + plural(lastRun.length, 'week') + '</b>.</li>'
+      : '';
+    drawHistogram();
+    const st = el('cm-out-status');
+    st.className = n >= RUNS_PER_CLICK ? 'status ok' : 'status info';
+    if (!n) { st.textContent = 'The shelf starts with ' + plural(firstStock, 'camera') + '. Make your guess, then play one run.'; return; }
+    if (n < FEW_RUNS) {
+      st.textContent = plural(n, 'run') + ' so far. Each square is one run, placed above the number of weeks it took. Runs differ: play more.';
+      return;
+    }
+    if (n < RUNS_PER_CLICK) {
+      st.textContent = plural(n, 'run') + ': on average the shelf was empty after ' + fmt(avg, 2) + ' weeks (dashed line). ' +
+        'Play 1000 runs to see where the average settles.';
+      return;
+    }
+    const quick = runs.filter(r => r <= 2).length / n, slow = runs.filter(r => r >= 6).length / n;
+    st.textContent = FLOW.spaced(n) + ' runs starting with ' + plural(firstStock, 'camera') + ': on average the shelf was empty after ' + fmt(avg, 2) +
+      ' weeks (dashed line). But single runs differ a lot: ' + Math.round(100 * quick) + '% were empty within 2 weeks and ' +
+      Math.round(100 * slow) + '% took 6 weeks or more.';
+  }
 
-  render();
+  /* ---------- wiring ---------- */
+  const parts = { cost: el('cm-cost-part'), stockout: el('cm-out-part') };
+  function showPart(name) {
+    parts.cost.hidden = name !== 'cost';
+    parts.stockout.hidden = name !== 'stockout';
+    el('cm-pick-cost').classList.toggle('active', name === 'cost');
+    el('cm-pick-out').classList.toggle('active', name === 'stockout');
+    if (name === 'stockout') drawHistogram();        // the canvas had no size while hidden
+  }
+  el('cm-pick-cost').addEventListener('click', () => showPart('cost'));
+  el('cm-pick-out').addEventListener('click', () => showPart('stockout'));
+  el('cm-week').addEventListener('click', () => runWeeks(1));
+  el('cm-year').addEventListener('click', () => runWeeks(WEEKS_PER_YEAR));
+  el('cm-long').addEventListener('click', () => runWeeks(WEEKS_PER_YEAR * LONG_RUN_YEARS));
+  el('cm-restart').addEventListener('click', restart);
+  document.querySelectorAll('#cm-starts button').forEach(btn => btn.addEventListener('click', () => {
+    firstStock = +btn.dataset.i;
+    document.querySelectorAll('#cm-starts button').forEach(b => b.classList.toggle('active', b === btn));
+    restartRuns();
+  }));
+  el('cm-one').addEventListener('click', () => play(1));
+  el('cm-ten').addEventListener('click', () => play(FEW_RUNS));
+  el('cm-many').addEventListener('click', () => play(RUNS_PER_CLICK));
+  el('cm-again').addEventListener('click', restartRuns);
+  restart();
+  restartRuns();
+  VIZ.register(el('c-cm-hist'), drawHistogram);   // after restartRuns: register() may draw at once
+  // a deck stop opens one part only, with no switch to the other
+  if (START_MODE === 'cost' || START_MODE === 'stockout') { el('cm-pick').hidden = true; showPart(START_MODE); }
+  else showPart('cost');
 })();
 
 /* ============================================================
-   WIDGET 4 — Freezco warranty (slides 62-66)
+   WIDGET 4 — follow 10 000 fridges through the warranty (slides 62-66)
+   The slide's chain: states 0 .. years-1 are the fridge's age inside the
+   warranty, state `years` is "warranty over" (the slide's 3 or 2) and the
+   last state is "replaced" (the slide's 4). The deck opens it twice: mode
+   'count' at slide 64 (the fraction replaced; money and the 2-year question
+   hidden) and mode 'cost' at slide 65 ($500 a fridge, 2-year warranty).
    ============================================================ */
 (() => {
-  const canvas = el('c-fz');
-  const FAIL = [0.03, 0.05, 0.07];
-  let wlen = 3;
-
-  const fracReplaced = years => {
-    let surv = 1, frac = 0;
-    for (let y = 0; y < years; y++) { frac += surv * FAIL[y]; surv *= 1 - FAIL[y]; }
-    return frac;
+  const FRIDGES = 10000, REPLACEMENT_COST = 500;
+  const FAIL = [0.03, 0.05, 0.07];                  // in the first, second, third year
+  const showMoney = START_MODE !== 'count';
+  // rows of the slide's matrix for a warranty of `years` years (slide 63 for 3, slide 65 for 2)
+  const matrix = years => {
+    const size = years + 2, over = years, replaced = years + 1;
+    const row = () => Array(size).fill(0);
+    const rows = FAIL.slice(0, years).map((f, age) => { const r = row(); r[age + 1] = 1 - f; r[replaced] = f; return r; });
+    const stay = s => { const r = row(); r[s] = 1; return r; };
+    return rows.concat([stay(over), stay(replaced)]);
   };
+  // replaced in each covered year, rounded the way the picture shows them
+  const replacedPerYear = years => {
+    let alive = FRIDGES; const out = [];
+    for (let y = 0; y < years; y++) { out.push(Math.round(alive * FAIL[y])); alive *= 1 - FAIL[y]; }
+    return out;
+  };
+  const money = n => '$' + FLOW.spaced(n * REPLACEMENT_COST);
+  let years = 3;
 
-  function draw() {
-    const frac = fracReplaced(wlen);
-    const frac3 = fracReplaced(3);
-    el('fz-frac').textContent = fmt(frac * 100, 2) + '%';
-    el('fz-cost').textContent = '$' + Math.round(10000 * frac * 500).toLocaleString('en-US');
-    el('fz-save').textContent = '$' + Math.round(10000 * (frac3 - frac) * 500).toLocaleString('en-US');
-
-    const { ctx, w, h } = VIZ.setup(canvas);
-    const t = VIZ.theme();
-    ctx.clearRect(0, 0, w, h);
-    // survival waterfall across 3 years
-    let surv = 1;
-    const bw = Math.min(150, (w - 140) / 4 - 20);
-    const x0 = 60, base = h - 46, maxH = h - 92;
-    for (let y = 0; y <= 3; y++) {
-      const bx = x0 + y * (bw + 26);
-      const covered = y < wlen;
-      ctx.save();
-      ctx.fillStyle = t.region;
-      ctx.strokeStyle = covered || y === 0 ? t.s1 : t.axis;
-      ctx.lineWidth = 2;
-      const bh = surv * maxH;
-      ctx.fillRect(bx, base - bh, bw, bh);
-      ctx.strokeRect(bx, base - bh, bw, bh);
-      if (y < 3) {
-        const failH = surv * FAIL[y] * maxH;
-        ctx.fillStyle = y < wlen ? t.bad : t.muted;
-        ctx.globalAlpha = 0.5;
-        ctx.fillRect(bx, base - bh, bw, failH);
-        ctx.globalAlpha = 1;
+  function report(v) {
+    const perYear = replacedPerYear(years).slice(0, v.step), replaced = perYear.reduce((a, b) => a + b, 0);
+    const done = v.step >= years, st = el('fz-status');
+    el('fz-year').textContent = v.step;
+    el('fz-replaced').textContent = FLOW.spaced(replaced);
+    el('fz-bill').textContent = money(replaced);
+    el('fz-step').disabled = done;
+    st.className = done ? 'status ok' : 'status info';
+    if (v.step === 0) { st.textContent = FLOW.spaced(FRIDGES) + ' new fridges. Guess how many Freezco will replace, then press "Next year".'; return; }
+    if (!done) { st.textContent = 'Year ' + v.step + ': ' + FLOW.spaced(perYear[v.step - 1]) + ' fridges failed and were replaced. The rest are one year older.'; return; }
+    const sum = perYear.map(FLOW.spaced).join(' + ') + ' = ' + FLOW.spaced(replaced);
+    let text = 'The warranty is over for every fridge. Replaced: ' + sum + ', which is ' + fmt(replaced / FRIDGES, 4) + ' of the fridges sold.';
+    if (showMoney) {
+      text += ' At ' + money(1) + ' each that is ' + money(replaced) + ' a year.';
+      if (years === 2) {
+        const three = replacedPerYear(3).reduce((a, b) => a + b, 0);
+        text += ' The 3-year warranty replaces ' + FLOW.spaced(three) + ' fridges (' + money(three) + '), so the shorter warranty saves ' + money(three - replaced) +
+          ' a year: the ' + FLOW.spaced(three - replaced) + ' fridges that fail in their third year.';
       }
-      ctx.fillStyle = t.ink2;
-      ctx.font = '600 13px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(y === 3 ? 'survives' : 'year ' + (y + 1) + (y < wlen ? ' (covered)' : ' (not covered)'), bx + bw / 2, base + 20);
-      ctx.fillText(fmt(surv * 100, 1) + '%', bx + bw / 2, base - bh - 8);
-      ctx.restore();
-      if (y < 3) surv *= 1 - FAIL[y];
     }
-    const st = el('fz-status');
-    st.className = 'status info';
-    st.textContent = wlen === 2 ? 'Exactly slide 66: 14.30% → 7.85% replaced, saving $322 500 per year.' :
-      wlen === 1 ? 'Only first-year failures covered: 3% replaced.' :
-      'Full 3-year coverage replaces 14.30% of all fridges sold.';
+    st.textContent = text;
   }
 
-  document.querySelectorAll('#freezco .segwrap button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      wlen = +btn.dataset.w;
-      document.querySelectorAll('#freezco .segwrap button').forEach(b => b.classList.toggle('active', b === btn));
-      draw();
-    });
-  });
-  VIZ.register(canvas, draw);
+  const ORDINAL = ['first', 'second', 'third'];
+  // ages in a row, "warranty over" at the end of the row, "replaced" below
+  function boxes() {
+    const gap = 0.8 / years;
+    const ages = FAIL.slice(0, years).map((_, age) =>
+      ({ id: 'a' + age, title: 'Age ' + age, detail: ORDINAL[age] + ' year', x: 0.1 + age * gap, y: 0.25 }));
+    return ages.concat([
+      { id: 'over', title: 'Warranty over', detail: 'age ' + years + '+', x: 0.9, y: 0.25, tone: 'good' },
+      { id: 'rep', title: 'Replaced', detail: 'no new warranty', x: 0.1 + (years - 1) * gap / 2, y: 0.8, tone: 'bad' },
+    ]);
+  }
+  function routes() {
+    const replaced = years + 1, out = [];
+    for (let age = 0; age < years; age++) out.push({ from: age, to: age + 1 }, { from: age, to: replaced, at: 0.45 });
+    return out;
+  }
+  const chain = () => {
+    const start = Array(years + 2).fill(0); start[0] = FRIDGES;
+    return { P: matrix(years), start, boxes: boxes(), routes: routes() };
+  };
+  const group = FLOW.follow({ canvas: el('c-fz'), ...chain(), boxW: 150, boxH: 62, maxShare: 0.19, onChange: report });
+
+  if (!showMoney) { el('fz-cover').hidden = true; el('fz-bill-box').hidden = true; }
+  document.querySelectorAll('#fz-cover button').forEach(btn => btn.addEventListener('click', () => {
+    years = +btn.dataset.w;
+    document.querySelectorAll('#fz-cover button').forEach(b => b.classList.toggle('active', b === btn));
+    group.setChain(chain());
+  }));
+  el('fz-step').addEventListener('click', () => group.step());
 })();
 
 /* ============================================================
